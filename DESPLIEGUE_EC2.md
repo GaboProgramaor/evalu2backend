@@ -1,32 +1,59 @@
-# Despliegue EC2 — 2 de noviembre de 2026
+# Despliegue EC2
 
-URL: http://3.217.227.197/
+Configuración documentada el 26 de noviembre de 2026. Describe la instalación existente y no constituye una comprobación de disponibilidad en tiempo real.
 
-- Aplicación: /home/ubuntu/portal-eva3
-- Servicio: portal-eva3.service (Gunicorn con 2 workers, habilitado al arranque).
-- Apache: proxy HTTP a 127.0.0.1:8002; estáticos locales en /var/www/portal-static.
-- Base existente MariaDB conservada: 2 noticias y 4 películas.
-- Migración gestion.0001_initial aplicada para funciones y reservas.
-- Roles configurados y tres cuentas de demostración creadas; claves entregadas en el chat, sin incluirlas en el código.
-- DEBUG=False y hosts configurados para la IP pública.
+- URL registrada: http://3.217.227.197/
+- Código: `/home/ubuntu/portal-eva3`.
+- Servicio: `portal-eva3.service`; Gunicorn con dos workers en `127.0.0.1:8002`.
+- Apache: proxy HTTP en puerto 80.
+- MariaDB: base `eva2_backend`; conexión privada en `.env`.
+- Estáticos: `/var/www/portal-static`.
+- Medios subidos: `/var/www/portal-media`.
+- Plantillas: `deploy/apache-portal.conf` y `deploy/portal-eva3.service`.
 
-## Verificado
+## Actualización
 
-Siete pruebas automatizadas aprobadas en el servidor usando base SQLite aislada. En la aplicación real con MariaDB se comprobó desde Internet login y dashboard de los tres perfiles, noticias, cine, reservas, formulario de reserva y acceso de usuarios (200 para Administrador, 403 para los otros perfiles). Bootstrap responde 200. Posteriormente se comprobó el envío SMTP real y el estudiante confirmó el cambio de contraseña.
-
-## Respaldo previo
-
-/home/ubuntu/backups/portal-20261102-205240/
-
-Contiene previous-code.tar.gz, eva2_backend.sql y apache-default.conf. Acceso restringido. El código anterior permanece en /home/ubuntu/evalu2backend.
-
-## Operación
+Respaldar base, código, `.env`, medios y configuración Apache antes de actualizar. Transferir código revisado conservando los datos y configuración del servidor. Mantener los respaldos privados fuera del repositorio.
 
 ```bash
-sudo systemctl status portal-eva3
-sudo journalctl -u portal-eva3 -n 80 --no-pager
-sudo systemctl restart portal-eva3
-sudo apache2ctl configtest
+cd /home/ubuntu/portal-eva3
+source venv/bin/activate
+pip install -r requirements-ec2.txt
+python manage.py check
+python manage.py migrate
+python manage.py configurar_roles
+python manage.py collectstatic --noinput
 ```
 
-Gmail SMTP fue configurado y la recuperación fue confirmada por el estudiante. El informe técnico está en docs/Informe_Evaluacion3.pdf. Las capturas externas y los prompts se completarán posteriormente. La web actualmente utiliza HTTP; antes de utilizar cuentas o información real se debe configurar dominio y HTTPS. Las contraseñas locales no son las mismas que las de EC2.
+Sincronizar `staticfiles/` con `/var/www/portal-static/` conservando los medios. Después:
+
+```bash
+sudo apache2ctl configtest
+sudo systemctl restart portal-eva3
+sudo systemctl status portal-eva3 --no-pager
+```
+
+Las exclusiones `/phpmyadmin`, `/media/` y `/static/` deben preceder al proxy general `/`. Definir `MEDIA_ROOT=/var/www/portal-media`, con escritura para Django y lectura para Apache. No ejecutar cargas JSON de demostración durante una actualización habitual.
+
+## Configuración privada
+
+Mantener `DEBUG=False`, hosts y claves Django/JWT en `.env`. La recuperación SMTP funcionó en una revisión anterior. Una instalación nueva requiere configurar su remitente y contraseña de aplicación. No publicar contraseñas, PEM ni tokens.
+
+## Diagnóstico y mantenimiento
+
+```bash
+sudo journalctl -u portal-eva3 -n 80 --no-pager
+sudo apache2ctl configtest
+sudo systemctl status apache2 mariadb --no-pager
+python manage.py flushexpiredtokens
+```
+
+Si cambia la IP pública, revisar hosts, orígenes CSRF, ServerName y URL. El despliegue registrado utiliza HTTP; HTTPS permanece sin configurar.
+
+## Evidencias y pendientes
+
+Se registraron 36 pruebas automatizadas y comprobaciones HTTP/JWT en EC2. Los resultados históricos están en `docs/Verificacion_HTTP_EC2.json` y `docs/Verificacion_JWT_EC2.json`. Al finalizar la última revisión de notificaciones hubo fallos de conectividad; verificar el estado antes de una demostración.
+
+Quedan capturas visuales de AWS, SSH y Swagger para completar evidencias académicas. También debe comprobarse si permanece la categoría temporal de nombre exacto `Prueba visual de notificación 20261124`; eliminar solo tras verificar su identidad.
+
+El contexto completo y los límites conocidos están en [CONTINUIDAD_PROYECTO.txt](docs/CONTINUIDAD_PROYECTO.txt).

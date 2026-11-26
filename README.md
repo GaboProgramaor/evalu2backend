@@ -1,4 +1,4 @@
-# Portal Web Modular — Evaluación Sumativa N°3
+# Portal de noticias y cine — Evaluación Sumativa N°4
 
 Proyecto Django que continúa la aplicación de la Evaluación N°2, con **persistencia en base de datos relacional**, gestión mediante **interfaces propias**, autenticación y permisos diferenciados.
 
@@ -9,7 +9,7 @@ El sistema está compuesto por los módulos originales:
 - **Noticias:** gestión de noticias tecnológicas agrupadas por categoría.
 - **Cine:** gestión de una cartelera de películas agrupadas por género.
 
-La continuación incorpora el módulo **Gestión**, encargado de los dashboards, usuarios, perfiles, funciones de cine y reservas de entradas.
+La continuación incorpora **Gestión** (dashboards, perfiles, funciones y reservas), **Boletín** (suscripción gratuita al canal de noticias y categorías de interés) y una **API REST** con JWT y Swagger/OpenAPI.
 
 Los mantenedores de categorías, noticias, géneros, películas y funciones permiten agregar, buscar, listar, modificar y eliminar registros mediante Django Templates, formularios Django y Bootstrap local. La ruta de Django Admin está deshabilitada.
 
@@ -27,6 +27,8 @@ Proyecto/
 │   └── test_settings.py    # Base aislada para pruebas
 ├── noticias/               # Categoria, Noticia, listados y detalles
 ├── cine/                   # Genero, Pelicula y cartelera
+├── api/                    # Serializers, ViewSets, permisos JWT y servicios
+├── boletin/                # Canal, suscripciones y preferencias
 ├── gestion/                # Funciones, reservas, usuarios y perfiles
 │   ├── models.py           # Funcion, Reserva
 │   ├── forms.py
@@ -52,8 +54,10 @@ Proyecto/
 | `Noticia` | titulo, categoria, fecha, resumen, contenido, destacado, imagen | FK a `Categoria` |
 | `Genero` | nombre, descripcion | 1 → N `Pelicula` |
 | `Pelicula` | titulo, director, genero, anio, calificacion, sinopsis, estreno, imagen | FK a `Genero` |
-| `Funcion` | pelicula, fecha, cupos | FK a `Pelicula` |
-| `Reserva` | funcion, usuario, cantidad, creada, cancelada | FK a `Funcion` y `User` |
+| `Funcion` | pelicula, fecha, cupos, precio | FK a `Pelicula` |
+| `Reserva` | funcion, usuario, cantidad, precio_unitario, creada, cancelada | FK a `Funcion` y `User` |
+
+El modelo incorpora además `Canal` y `Suscripcion`: cada cuenta puede mantener una suscripción por canal y elegir categorías de interés. La cancelación conserva el registro. La suscripción es gratuita y no realiza envíos automáticos por correo.
 
 Las relaciones del dominio utilizan `PROTECT`. Los usuarios, grupos y permisos corresponden al sistema de autenticación de Django.
 
@@ -70,7 +74,7 @@ La reserva exige una cantidad positiva, una función futura y disponibilidad de 
 | Cancelar reservas | Sí | Sí | No |
 | Gestionar usuarios y perfiles | Sí | No | No |
 
-Cada perfil dispone de un dashboard. Los permisos se comprueban en el servidor, además de condicionar las opciones visibles. El dashboard Administrativo muestra sus reservas recientes; el listado general permite consulta operacional.
+Cada perfil dispone de un dashboard. Los permisos se comprueban en el servidor, además de condicionar las opciones visibles. El dashboard Administrativo muestra sus reservas recientes; el listado web y la API restringen las cuentas normales a sus propias reservas. En la API pueden modificar y cancelar sus propias reservas; los operadores gestionan las transacciones. Los correos privados solo se serializan para Administrador.
 
 ## Puesta en marcha
 
@@ -164,11 +168,54 @@ Una instalación nueva requiere instalar y configurar Gunicorn, el servicio syst
 
 ```bash
 python manage.py check
-python manage.py test gestion --settings=mi_proyecto.test_settings
+python manage.py test --settings=mi_proyecto.test_settings
+python manage.py spectacular --file docs/openapi.yml --validate --fail-on-warn
 ```
 
-Las siete pruebas cubren autenticación y permisos, CRUD y búsqueda, relaciones protegidas, reservas y cupos, validaciones, usuarios, recuperación por token y CSRF. Se ejecutan con SQLite aislado; el entorno desplegado utiliza MariaDB.
+Las 36 pruebas cubren web, JWT, renovación y revocación, CRUD, permisos, datos sensibles, reservas, precios, cupos, suscripciones, imágenes, recuperación de contraseña, CSRF, errores y Swagger. Se ejecutan con SQLite aislado; el entorno desplegado utiliza MariaDB.
 
 ## Documentación
 
-El [informe técnico](docs/Informe_Evaluacion3.pdf) incluye la descripción del proyecto, seguridad, modelo de datos, capturas de interfaces, transacción y despliegue. Las evidencias de prompts y los anexos externos se completan por separado.
+La [documentación de continuidad](docs/CONTINUIDAD_PROYECTO.txt) reúne arquitectura, modelos, reglas, permisos, API, instalación, correo, despliegue, pruebas y pendientes para retomar el proyecto en otro entorno. El [inventario de archivos](docs/INVENTARIO_ARCHIVOS.txt) explica las responsabilidades y las funciones compartidas o repetidas.
+
+El [informe técnico](docs/Informe_Evaluacion4.pdf) documenta arquitectura, API, seguridad, transacciones, pruebas y despliegue. La [guía de demostración](docs/Guia_Demostracion_Evaluacion4.pdf) incluye el recorrido de validación desde Swagger. El esquema exportado se encuentra en `docs/openapi.yml`.
+
+
+## API REST y Swagger
+
+- Swagger: http://3.217.227.197/api/docs/
+- OpenAPI: http://3.217.227.197/api/schema/
+- Mi suscripción: http://3.217.227.197/suscripcion/
+- JWT: `POST /api/token/`, `POST /api/token/refresh/`, `POST /api/token/revoke/`.
+
+Los recursos `categorias`, `noticias`, `canales`, `generos`, `peliculas`, `funciones`, `reservas`, `suscripciones` y `usuarios` están disponibles bajo `/api/`. Los mantenedores aceptan GET/POST/PUT/PATCH/DELETE según los permisos del perfil. Las listas están paginadas (20 registros). Los mantenedores admiten `?search=texto` y las funciones `?estado=proximas` o `?estado=finalizadas`.
+
+Para usar Swagger: obtener un par de tokens en `/api/token/`, copiar **solo el access** y pegarlo en **Authorize → jwtAuth**. Swagger añade `Bearer` automáticamente. El inicio de sesión de la web no autentica la API.
+
+```json
+{"funcion": 1, "cantidad": 2}
+```
+
+El ejemplo anterior registra una reserva mediante `POST /api/reservas/` (reemplazar el ID por una función futura existente). El usuario y el precio se determinan en el servidor. PUT/PATCH permite cambiar cantidad o función; cambiar solo cantidad conserva el precio contratado. Cambiar de función aplica la tarifa de destino. DELETE cancela sin borrar el historial.
+
+```json
+{"canal": 1, "categorias": [], "activa": true}
+```
+
+`POST /api/suscripciones/` inscribe la cuenta autenticada. PUT/PATCH modifica preferencias o reactiva; DELETE cancela. El servidor impide duplicar la suscripción por cuenta/canal. Una selección vacía de categorías incluye todos los temas. `GET /api/suscripciones/{id}/noticias/` entrega las noticias correspondientes a una suscripción activa; la web ofrece la misma consulta mediante Leer mis noticias. Noticias, categorías y canal constituyen tres mantenedores relacionados con este módulo.
+
+### Seguridad de la API
+
+El access dura 15 minutos y el refresh 1 día. La renovación rota y revoca el refresh anterior; `/api/token/revoke/` recibe `{"refresh":"TOKEN"}`. Un access ya emitido sigue vigente hasta su vencimiento, salvo inactivación de la cuenta o cambio de contraseña. No se guardan tokens en la documentación ni en el repositorio. `JWT_SIGNING_KEY` permite separar la firma JWT de `SECRET_KEY`.
+
+La API exige JWT, entrega JSON, valida los campos y restringe la cuenta normal a transacciones propias. Supervisor no recibe correos privados. Administrador recibe datos de cuentas, pero nunca contraseñas ni hashes. Los intentos sobre registros ajenos se responden como 404. Los errores internos no exponen trazas. Las relaciones protegidas devuelven 409. Un DELETE correcto responde 204 sin cuerpo.
+
+Los límites son 30 solicitudes de token por minuto, 60 anónimas y 300 autenticadas. La caché predeterminada es local a cada proceso: estos límites ayudan a reducir abusos y no sustituyen un control compartido de tráfico.
+
+### Despliegue reproducible
+
+`deploy/` contiene las configuraciones de Apache y systemd sin secretos. En EC2 se instalan dependencias con `pip install -r requirements-ec2.txt`. Los medios se sirven desde `/var/www/portal-media` y `MEDIA_ROOT` se define en `.env`. Apache excluye `/phpmyadmin`, `/media/` y `/static/` del proxy general. La actualización no debe sobrescribir `.env`, medios ni la base de datos.
+
+La limpieza periódica de tokens vencidos se realiza con `python manage.py flushexpiredtokens`. Se debe mantener la instancia encendida durante el período de evaluación y comprobar su IP pública antes de la demostración.
+
+Las operaciones web muestran notificaciones SweetAlert2 locales al completarse, y conservan los errores de validación junto al formulario. La distribución y su licencia están en static/vendor/sweetalert2/.

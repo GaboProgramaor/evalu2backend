@@ -1,0 +1,3382 @@
+openapi: 3.0.3
+info:
+  title: Portal de noticias y cine
+  version: 1.0.0
+  description: 'API REST del portal. Obtén access/refresh en /api/token/ y pega el
+    access en Authorize. Administrador: CRUD y datos personales. Supervisor: operación
+    sin correos privados. Administrativo: consulta de contenido y transacciones propias.
+    DELETE de reservas y suscripciones cancela sin borrar el historial. Moneda: CLP.
+    Los precios de reservas propias son información operacional.'
+paths:
+  /api/canales/:
+    get:
+      operationId: canales_list
+      description: Canal gratuito de noticias. Las suscripciones relacionadas protegen
+        su historial.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Qué campo usar para ordenar los resultados.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un número de página dentro del conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un término de búsqueda.
+        schema:
+          type: string
+      tags:
+      - canales
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCanalList'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    post:
+      operationId: canales_create
+      description: Canal gratuito de noticias. Las suscripciones relacionadas protegen
+        su historial.
+      tags:
+      - canales
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CanalRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CanalRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CanalRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Canal'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+  /api/canales/{id}/:
+    get:
+      operationId: canales_retrieve
+      description: Canal gratuito de noticias. Las suscripciones relacionadas protegen
+        su historial.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este canal.
+        required: true
+      tags:
+      - canales
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Canal'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    put:
+      operationId: canales_update
+      description: Canal gratuito de noticias. Las suscripciones relacionadas protegen
+        su historial.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este canal.
+        required: true
+      tags:
+      - canales
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CanalRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CanalRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CanalRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Canal'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    patch:
+      operationId: canales_partial_update
+      description: Canal gratuito de noticias. Las suscripciones relacionadas protegen
+        su historial.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este canal.
+        required: true
+      tags:
+      - canales
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCanalRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCanalRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCanalRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Canal'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    delete:
+      operationId: canales_destroy
+      description: Canal gratuito de noticias. Las suscripciones relacionadas protegen
+        su historial.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este canal.
+        required: true
+      tags:
+      - canales
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: Eliminado o cancelado; respuesta sin cuerpo.
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+  /api/categorias/:
+    get:
+      operationId: categorias_list
+      description: Categorías de noticias. Lectura para todos los perfiles; altas
+        y cambios para operadores; bajas solo Administrador.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Qué campo usar para ordenar los resultados.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un número de página dentro del conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un término de búsqueda.
+        schema:
+          type: string
+      tags:
+      - categorias
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCategoriaList'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    post:
+      operationId: categorias_create
+      description: Categorías de noticias. Lectura para todos los perfiles; altas
+        y cambios para operadores; bajas solo Administrador.
+      tags:
+      - categorias
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoriaRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CategoriaRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CategoriaRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Categoria'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+  /api/categorias/{id}/:
+    get:
+      operationId: categorias_retrieve
+      description: Categorías de noticias. Lectura para todos los perfiles; altas
+        y cambios para operadores; bajas solo Administrador.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este Categoría.
+        required: true
+      tags:
+      - categorias
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Categoria'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    put:
+      operationId: categorias_update
+      description: Categorías de noticias. Lectura para todos los perfiles; altas
+        y cambios para operadores; bajas solo Administrador.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este Categoría.
+        required: true
+      tags:
+      - categorias
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoriaRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CategoriaRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CategoriaRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Categoria'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    patch:
+      operationId: categorias_partial_update
+      description: Categorías de noticias. Lectura para todos los perfiles; altas
+        y cambios para operadores; bajas solo Administrador.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este Categoría.
+        required: true
+      tags:
+      - categorias
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCategoriaRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCategoriaRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCategoriaRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Categoria'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    delete:
+      operationId: categorias_destroy
+      description: Categorías de noticias. Lectura para todos los perfiles; altas
+        y cambios para operadores; bajas solo Administrador.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este Categoría.
+        required: true
+      tags:
+      - categorias
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: Eliminado o cancelado; respuesta sin cuerpo.
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+  /api/funciones/:
+    get:
+      operationId: funciones_list
+      description: Funciones con precio en CLP y cupos disponibles. El cambio de precio
+        no altera reservas anteriores.
+      parameters:
+      - in: query
+        name: estado
+        schema:
+          type: string
+          enum:
+          - finalizadas
+          - proximas
+      - name: ordering
+        required: false
+        in: query
+        description: Qué campo usar para ordenar los resultados.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un número de página dentro del conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un término de búsqueda.
+        schema:
+          type: string
+      tags:
+      - funciones
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedFuncionList'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    post:
+      operationId: funciones_create
+      description: Funciones con precio en CLP y cupos disponibles. El cambio de precio
+        no altera reservas anteriores.
+      tags:
+      - funciones
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FuncionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FuncionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FuncionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Funcion'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+  /api/funciones/{id}/:
+    get:
+      operationId: funciones_retrieve
+      description: Funciones con precio en CLP y cupos disponibles. El cambio de precio
+        no altera reservas anteriores.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este función.
+        required: true
+      tags:
+      - funciones
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Funcion'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    put:
+      operationId: funciones_update
+      description: Funciones con precio en CLP y cupos disponibles. El cambio de precio
+        no altera reservas anteriores.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este función.
+        required: true
+      tags:
+      - funciones
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FuncionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FuncionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FuncionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Funcion'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    patch:
+      operationId: funciones_partial_update
+      description: Funciones con precio en CLP y cupos disponibles. El cambio de precio
+        no altera reservas anteriores.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este función.
+        required: true
+      tags:
+      - funciones
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedFuncionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedFuncionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedFuncionRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Funcion'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    delete:
+      operationId: funciones_destroy
+      description: Funciones con precio en CLP y cupos disponibles. El cambio de precio
+        no altera reservas anteriores.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este función.
+        required: true
+      tags:
+      - funciones
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: Eliminado o cancelado; respuesta sin cuerpo.
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+  /api/generos/:
+    get:
+      operationId: generos_list
+      description: Géneros cinematográficos. DELETE respeta las películas relacionadas.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Qué campo usar para ordenar los resultados.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un número de página dentro del conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un término de búsqueda.
+        schema:
+          type: string
+      tags:
+      - generos
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedGeneroList'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    post:
+      operationId: generos_create
+      description: Géneros cinematográficos. DELETE respeta las películas relacionadas.
+      tags:
+      - generos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GeneroRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GeneroRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GeneroRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Genero'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+  /api/generos/{id}/:
+    get:
+      operationId: generos_retrieve
+      description: Géneros cinematográficos. DELETE respeta las películas relacionadas.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este Género.
+        required: true
+      tags:
+      - generos
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Genero'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    put:
+      operationId: generos_update
+      description: Géneros cinematográficos. DELETE respeta las películas relacionadas.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este Género.
+        required: true
+      tags:
+      - generos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GeneroRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GeneroRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GeneroRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Genero'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    patch:
+      operationId: generos_partial_update
+      description: Géneros cinematográficos. DELETE respeta las películas relacionadas.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este Género.
+        required: true
+      tags:
+      - generos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedGeneroRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedGeneroRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedGeneroRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Genero'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    delete:
+      operationId: generos_destroy
+      description: Géneros cinematográficos. DELETE respeta las películas relacionadas.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este Género.
+        required: true
+      tags:
+      - generos
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: Eliminado o cancelado; respuesta sin cuerpo.
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+  /api/noticias/:
+    get:
+      operationId: noticias_list
+      description: Noticias del canal. Admite JSON y multipart/form-data para subir
+        portadas JPG, PNG o WebP (5 MB).
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Qué campo usar para ordenar los resultados.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un número de página dentro del conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un término de búsqueda.
+        schema:
+          type: string
+      tags:
+      - noticias
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNoticiaList'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    post:
+      operationId: noticias_create
+      description: Noticias del canal. Admite JSON y multipart/form-data para subir
+        portadas JPG, PNG o WebP (5 MB).
+      tags:
+      - noticias
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticiaRequest'
+            examples:
+              CrearNoticia:
+                value:
+                  titulo: Novedades del portal
+                  categoria: 1
+                  fecha: '2026-11-24'
+                  resumen: Nueva publicación
+                  contenido: Contenido de la noticia
+                  destacado: false
+                summary: Crear noticia
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NoticiaRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NoticiaRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Noticia'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+  /api/noticias/{id}/:
+    get:
+      operationId: noticias_retrieve
+      description: Noticias del canal. Admite JSON y multipart/form-data para subir
+        portadas JPG, PNG o WebP (5 MB).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este Noticia.
+        required: true
+      tags:
+      - noticias
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Noticia'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    put:
+      operationId: noticias_update
+      description: Noticias del canal. Admite JSON y multipart/form-data para subir
+        portadas JPG, PNG o WebP (5 MB).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este Noticia.
+        required: true
+      tags:
+      - noticias
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticiaRequest'
+            examples:
+              CrearNoticia:
+                value:
+                  titulo: Novedades del portal
+                  categoria: 1
+                  fecha: '2026-11-24'
+                  resumen: Nueva publicación
+                  contenido: Contenido de la noticia
+                  destacado: false
+                summary: Crear noticia
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NoticiaRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NoticiaRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Noticia'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    patch:
+      operationId: noticias_partial_update
+      description: Noticias del canal. Admite JSON y multipart/form-data para subir
+        portadas JPG, PNG o WebP (5 MB).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este Noticia.
+        required: true
+      tags:
+      - noticias
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedNoticiaRequest'
+            examples:
+              CrearNoticia:
+                value:
+                  titulo: Novedades del portal
+                  categoria: 1
+                  fecha: '2026-11-24'
+                  resumen: Nueva publicación
+                  contenido: Contenido de la noticia
+                  destacado: false
+                summary: Crear noticia
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedNoticiaRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedNoticiaRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Noticia'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    delete:
+      operationId: noticias_destroy
+      description: Noticias del canal. Admite JSON y multipart/form-data para subir
+        portadas JPG, PNG o WebP (5 MB).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este Noticia.
+        required: true
+      tags:
+      - noticias
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: Eliminado o cancelado; respuesta sin cuerpo.
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+  /api/peliculas/:
+    get:
+      operationId: peliculas_list
+      description: Películas. Las funciones relacionadas impiden el borrado físico
+        (409).
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Qué campo usar para ordenar los resultados.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un número de página dentro del conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un término de búsqueda.
+        schema:
+          type: string
+      tags:
+      - peliculas
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPeliculaList'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    post:
+      operationId: peliculas_create
+      description: Películas. Las funciones relacionadas impiden el borrado físico
+        (409).
+      tags:
+      - peliculas
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PeliculaRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PeliculaRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PeliculaRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pelicula'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+  /api/peliculas/{id}/:
+    get:
+      operationId: peliculas_retrieve
+      description: Películas. Las funciones relacionadas impiden el borrado físico
+        (409).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este Película.
+        required: true
+      tags:
+      - peliculas
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pelicula'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    put:
+      operationId: peliculas_update
+      description: Películas. Las funciones relacionadas impiden el borrado físico
+        (409).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este Película.
+        required: true
+      tags:
+      - peliculas
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PeliculaRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PeliculaRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PeliculaRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pelicula'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    patch:
+      operationId: peliculas_partial_update
+      description: Películas. Las funciones relacionadas impiden el borrado físico
+        (409).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este Película.
+        required: true
+      tags:
+      - peliculas
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPeliculaRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPeliculaRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPeliculaRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pelicula'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    delete:
+      operationId: peliculas_destroy
+      description: Películas. Las funciones relacionadas impiden el borrado físico
+        (409).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este Película.
+        required: true
+      tags:
+      - peliculas
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: Eliminado o cancelado; respuesta sin cuerpo.
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+  /api/reservas/:
+    get:
+      operationId: reservas_list
+      description: |-
+        Reservas: GET consulta, POST registra, PUT/PATCH modifica y DELETE cancela sin borrar el historial.
+
+        Usuario normal: solo registros propios. Supervisor: operación sin datos personales.
+        Administrador: incluye usuario y correo. El costo de la reserva propia es información operacional.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un número de página dentro del conjunto de resultados paginado.
+        schema:
+          type: integer
+      tags:
+      - reservas
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedReservaPorPerfilList'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    post:
+      operationId: reservas_create
+      description: |-
+        Reservas: GET consulta, POST registra, PUT/PATCH modifica y DELETE cancela sin borrar el historial.
+
+        Usuario normal: solo registros propios. Supervisor: operación sin datos personales.
+        Administrador: incluye usuario y correo. El costo de la reserva propia es información operacional.
+      tags:
+      - reservas
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservaRequest'
+            examples:
+              ReservarDosEntradas:
+                value:
+                  funcion: 1
+                  cantidad: 2
+                summary: Reservar dos entradas
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReservaRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReservaRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reserva'
+              examples:
+                ReservaRegistrada:
+                  value:
+                    id: 1
+                    funcion: 1
+                    pelicula: Película
+                    cantidad: 2
+                    precio_unitario: 5000
+                    total: 10000
+                    cancelada: false
+                    creada: '2026-11-24T12:00:00-03:00'
+                  summary: Reserva registrada
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+  /api/reservas/{id}/:
+    get:
+      operationId: reservas_retrieve
+      description: |-
+        Reservas: GET consulta, POST registra, PUT/PATCH modifica y DELETE cancela sin borrar el historial.
+
+        Usuario normal: solo registros propios. Supervisor: operación sin datos personales.
+        Administrador: incluye usuario y correo. El costo de la reserva propia es información operacional.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este reserva.
+        required: true
+      tags:
+      - reservas
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservaPorPerfil'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    put:
+      operationId: reservas_update
+      description: |-
+        Reservas: GET consulta, POST registra, PUT/PATCH modifica y DELETE cancela sin borrar el historial.
+
+        Usuario normal: solo registros propios. Supervisor: operación sin datos personales.
+        Administrador: incluye usuario y correo. El costo de la reserva propia es información operacional.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este reserva.
+        required: true
+      tags:
+      - reservas
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservaRequest'
+            examples:
+              ReservarDosEntradas:
+                value:
+                  funcion: 1
+                  cantidad: 2
+                summary: Reservar dos entradas
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReservaRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReservaRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reserva'
+              examples:
+                ReservaRegistrada:
+                  value:
+                    id: 1
+                    funcion: 1
+                    pelicula: Película
+                    cantidad: 2
+                    precio_unitario: 5000
+                    total: 10000
+                    cancelada: false
+                    creada: '2026-11-24T12:00:00-03:00'
+                  summary: Reserva registrada
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    patch:
+      operationId: reservas_partial_update
+      description: |-
+        Reservas: GET consulta, POST registra, PUT/PATCH modifica y DELETE cancela sin borrar el historial.
+
+        Usuario normal: solo registros propios. Supervisor: operación sin datos personales.
+        Administrador: incluye usuario y correo. El costo de la reserva propia es información operacional.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este reserva.
+        required: true
+      tags:
+      - reservas
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedReservaRequest'
+            examples:
+              ReservarDosEntradas:
+                value:
+                  funcion: 1
+                  cantidad: 2
+                summary: Reservar dos entradas
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedReservaRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedReservaRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reserva'
+              examples:
+                ReservaRegistrada:
+                  value:
+                    id: 1
+                    funcion: 1
+                    pelicula: Película
+                    cantidad: 2
+                    precio_unitario: 5000
+                    total: 10000
+                    cancelada: false
+                    creada: '2026-11-24T12:00:00-03:00'
+                  summary: Reserva registrada
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    delete:
+      operationId: reservas_destroy
+      description: |-
+        Reservas: GET consulta, POST registra, PUT/PATCH modifica y DELETE cancela sin borrar el historial.
+
+        Usuario normal: solo registros propios. Supervisor: operación sin datos personales.
+        Administrador: incluye usuario y correo. El costo de la reserva propia es información operacional.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este reserva.
+        required: true
+      tags:
+      - reservas
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: Eliminado o cancelado; respuesta sin cuerpo.
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+  /api/suscripciones/:
+    get:
+      operationId: suscripciones_list
+      description: |-
+        Suscripción gratuita al canal de noticias y categorías de interés.
+
+        POST inscribe la cuenta autenticada. PUT/PATCH modifica preferencias o reactiva.
+        DELETE cancela (activa=false) y conserva el historial. No hay planes ni cobros.
+        No se envían automáticamente correos al publicar una noticia.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un número de página dentro del conjunto de resultados paginado.
+        schema:
+          type: integer
+      tags:
+      - suscripciones
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSuscripcionPorPerfilList'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    post:
+      operationId: suscripciones_create
+      description: |-
+        Suscripción gratuita al canal de noticias y categorías de interés.
+
+        POST inscribe la cuenta autenticada. PUT/PATCH modifica preferencias o reactiva.
+        DELETE cancela (activa=false) y conserva el historial. No hay planes ni cobros.
+        No se envían automáticamente correos al publicar una noticia.
+      tags:
+      - suscripciones
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuscripcionRequest'
+            examples:
+              SuscribirseAlCanal:
+                value:
+                  canal: 1
+                  categorias: []
+                  activa: true
+                summary: Suscribirse al canal
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SuscripcionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SuscripcionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Suscripcion'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+  /api/suscripciones/{id}/:
+    get:
+      operationId: suscripciones_retrieve
+      description: |-
+        Suscripción gratuita al canal de noticias y categorías de interés.
+
+        POST inscribe la cuenta autenticada. PUT/PATCH modifica preferencias o reactiva.
+        DELETE cancela (activa=false) y conserva el historial. No hay planes ni cobros.
+        No se envían automáticamente correos al publicar una noticia.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este suscripcion.
+        required: true
+      tags:
+      - suscripciones
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuscripcionPorPerfil'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    put:
+      operationId: suscripciones_update
+      description: |-
+        Suscripción gratuita al canal de noticias y categorías de interés.
+
+        POST inscribe la cuenta autenticada. PUT/PATCH modifica preferencias o reactiva.
+        DELETE cancela (activa=false) y conserva el historial. No hay planes ni cobros.
+        No se envían automáticamente correos al publicar una noticia.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este suscripcion.
+        required: true
+      tags:
+      - suscripciones
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuscripcionRequest'
+            examples:
+              SuscribirseAlCanal:
+                value:
+                  canal: 1
+                  categorias: []
+                  activa: true
+                summary: Suscribirse al canal
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SuscripcionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SuscripcionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Suscripcion'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    patch:
+      operationId: suscripciones_partial_update
+      description: |-
+        Suscripción gratuita al canal de noticias y categorías de interés.
+
+        POST inscribe la cuenta autenticada. PUT/PATCH modifica preferencias o reactiva.
+        DELETE cancela (activa=false) y conserva el historial. No hay planes ni cobros.
+        No se envían automáticamente correos al publicar una noticia.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este suscripcion.
+        required: true
+      tags:
+      - suscripciones
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSuscripcionRequest'
+            examples:
+              SuscribirseAlCanal:
+                value:
+                  canal: 1
+                  categorias: []
+                  activa: true
+                summary: Suscribirse al canal
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSuscripcionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSuscripcionRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Suscripcion'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    delete:
+      operationId: suscripciones_destroy
+      description: |-
+        Suscripción gratuita al canal de noticias y categorías de interés.
+
+        POST inscribe la cuenta autenticada. PUT/PATCH modifica preferencias o reactiva.
+        DELETE cancela (activa=false) y conserva el historial. No hay planes ni cobros.
+        No se envían automáticamente correos al publicar una noticia.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este suscripcion.
+        required: true
+      tags:
+      - suscripciones
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: Eliminado o cancelado; respuesta sin cuerpo.
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+  /api/suscripciones/{id}/noticias/:
+    get:
+      operationId: suscripciones_noticias_list
+      description: Noticias de las categorías de una suscripción activa. Sin categorías
+        seleccionadas, devuelve todos los temas.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este suscripcion.
+        required: true
+      - name: page
+        required: false
+        in: query
+        description: Un número de página dentro del conjunto de resultados paginado.
+        schema:
+          type: integer
+      tags:
+      - suscripciones
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNoticiaList'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+  /api/token/:
+    post:
+      operationId: token_create
+      description: |-
+        Takes a set of user credentials and returns an access and refresh JSON web
+        token pair to prove the authentication of those credentials.
+      tags:
+      - token
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPairRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPairRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPairRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenObtainPair'
+          description: ''
+  /api/token/refresh/:
+    post:
+      operationId: token_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - token
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/token/revoke/:
+    post:
+      operationId: token_revoke_create
+      description: |-
+        Takes a token and blacklists it. Must be used with the
+        `rest_framework_simplejwt.token_blacklist` app installed.
+      tags:
+      - token
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenBlacklistRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenBlacklistRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenBlacklistRequest'
+        required: true
+      responses:
+        '200':
+          description: No response body
+  /api/usuarios/:
+    get:
+      operationId: usuarios_list
+      description: 'Cuentas y perfiles, exclusivamente para Administrador. Las contraseñas
+        son solo de escritura: nunca se retornan ni se exponen hashes.'
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un número de página dentro del conjunto de resultados paginado.
+        schema:
+          type: integer
+      tags:
+      - usuarios
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedUsuarioList'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    post:
+      operationId: usuarios_create
+      description: 'Cuentas y perfiles, exclusivamente para Administrador. Las contraseñas
+        son solo de escritura: nunca se retornan ni se exponen hashes.'
+      tags:
+      - usuarios
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UsuarioRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UsuarioRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+  /api/usuarios/{id}/:
+    get:
+      operationId: usuarios_retrieve
+      description: 'Cuentas y perfiles, exclusivamente para Administrador. Las contraseñas
+        son solo de escritura: nunca se retornan ni se exponen hashes.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este usuario.
+        required: true
+      tags:
+      - usuarios
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    put:
+      operationId: usuarios_update
+      description: 'Cuentas y perfiles, exclusivamente para Administrador. Las contraseñas
+        son solo de escritura: nunca se retornan ni se exponen hashes.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este usuario.
+        required: true
+      tags:
+      - usuarios
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UsuarioRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UsuarioRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    patch:
+      operationId: usuarios_partial_update
+      description: 'Cuentas y perfiles, exclusivamente para Administrador. Las contraseñas
+        son solo de escritura: nunca se retornan ni se exponen hashes.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este usuario.
+        required: true
+      tags:
+      - usuarios
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUsuarioRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUsuarioRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUsuarioRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+          description: ''
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+    delete:
+      operationId: usuarios_destroy
+      description: 'Cuentas y perfiles, exclusivamente para Administrador. Las contraseñas
+        son solo de escritura: nunca se retornan ni se exponen hashes.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este usuario.
+        required: true
+      tags:
+      - usuarios
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: Eliminado o cancelado; respuesta sin cuerpo.
+        '400':
+          description: 'Datos inválidos: errores por campo en JSON.'
+        '401':
+          description: Token ausente, inválido o vencido.
+        '403':
+          description: El perfil no tiene permiso para esta operación.
+        '404':
+          description: El recurso no existe o no está disponible para esta cuenta.
+        '409':
+          description: El registro tiene relaciones que impiden eliminarlo.
+components:
+  schemas:
+    Canal:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        nombre:
+          type: string
+          maxLength: 120
+        descripcion:
+          type: string
+        activo:
+          type: boolean
+      required:
+      - id
+      - nombre
+    CanalRequest:
+      type: object
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 120
+        descripcion:
+          type: string
+        activo:
+          type: boolean
+      required:
+      - nombre
+    Categoria:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        nombre:
+          type: string
+          maxLength: 100
+        descripcion:
+          type: string
+          title: Descripción
+      required:
+      - id
+      - nombre
+    CategoriaRequest:
+      type: object
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 100
+        descripcion:
+          type: string
+          title: Descripción
+      required:
+      - nombre
+    Funcion:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        pelicula:
+          type: integer
+        pelicula_titulo:
+          type: string
+          readOnly: true
+        fecha:
+          type: string
+          format: date-time
+        cupos:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+        precio:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+          title: Precio por entrada (CLP)
+        disponibles:
+          type: integer
+          readOnly: true
+        finalizada:
+          type: boolean
+          readOnly: true
+      required:
+      - cupos
+      - disponibles
+      - fecha
+      - finalizada
+      - id
+      - pelicula
+      - pelicula_titulo
+      - precio
+    FuncionRequest:
+      type: object
+      properties:
+        pelicula:
+          type: integer
+        fecha:
+          type: string
+          format: date-time
+        cupos:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+        precio:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+          title: Precio por entrada (CLP)
+      required:
+      - cupos
+      - fecha
+      - pelicula
+      - precio
+    Genero:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        nombre:
+          type: string
+          maxLength: 100
+        descripcion:
+          type: string
+          title: Descripción
+      required:
+      - id
+      - nombre
+    GeneroRequest:
+      type: object
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 100
+        descripcion:
+          type: string
+          title: Descripción
+      required:
+      - nombre
+    Noticia:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        titulo:
+          type: string
+          title: Título
+          maxLength: 200
+        categoria:
+          type: integer
+          title: Categoría
+        categoria_nombre:
+          type: string
+          readOnly: true
+        fecha:
+          type: string
+          format: date
+          title: Fecha de publicación
+        resumen:
+          type: string
+        contenido:
+          type: string
+        destacado:
+          type: boolean
+        archivo_imagen:
+          type: string
+          format: uri
+          nullable: true
+          title: Imagen desde el computador
+          description: JPG, PNG o WebP. Máximo 5 MB.
+        imagen_url:
+          type: string
+          readOnly: true
+      required:
+      - categoria
+      - categoria_nombre
+      - contenido
+      - fecha
+      - id
+      - imagen_url
+      - resumen
+      - titulo
+    NoticiaRequest:
+      type: object
+      properties:
+        titulo:
+          type: string
+          minLength: 1
+          title: Título
+          maxLength: 200
+        categoria:
+          type: integer
+          title: Categoría
+        fecha:
+          type: string
+          format: date
+          title: Fecha de publicación
+        resumen:
+          type: string
+          minLength: 1
+        contenido:
+          type: string
+          minLength: 1
+        destacado:
+          type: boolean
+        archivo_imagen:
+          type: string
+          format: binary
+          title: Imagen desde el computador
+          description: JPG, PNG o WebP. Máximo 5 MB.
+      required:
+      - categoria
+      - contenido
+      - fecha
+      - resumen
+      - titulo
+    PaginatedCanalList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Canal'
+    PaginatedCategoriaList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Categoria'
+    PaginatedFuncionList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Funcion'
+    PaginatedGeneroList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Genero'
+    PaginatedNoticiaList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Noticia'
+    PaginatedPeliculaList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Pelicula'
+    PaginatedReservaPorPerfilList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReservaPorPerfil'
+    PaginatedSuscripcionPorPerfilList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SuscripcionPorPerfil'
+    PaginatedUsuarioList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Usuario'
+    PatchedCanalRequest:
+      type: object
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 120
+        descripcion:
+          type: string
+        activo:
+          type: boolean
+    PatchedCategoriaRequest:
+      type: object
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 100
+        descripcion:
+          type: string
+          title: Descripción
+    PatchedFuncionRequest:
+      type: object
+      properties:
+        pelicula:
+          type: integer
+        fecha:
+          type: string
+          format: date-time
+        cupos:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+        precio:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+          title: Precio por entrada (CLP)
+    PatchedGeneroRequest:
+      type: object
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 100
+        descripcion:
+          type: string
+          title: Descripción
+    PatchedNoticiaRequest:
+      type: object
+      properties:
+        titulo:
+          type: string
+          minLength: 1
+          title: Título
+          maxLength: 200
+        categoria:
+          type: integer
+          title: Categoría
+        fecha:
+          type: string
+          format: date
+          title: Fecha de publicación
+        resumen:
+          type: string
+          minLength: 1
+        contenido:
+          type: string
+          minLength: 1
+        destacado:
+          type: boolean
+        archivo_imagen:
+          type: string
+          format: binary
+          title: Imagen desde el computador
+          description: JPG, PNG o WebP. Máximo 5 MB.
+    PatchedPeliculaRequest:
+      type: object
+      properties:
+        titulo:
+          type: string
+          minLength: 1
+          title: Título
+          maxLength: 200
+        director:
+          type: string
+          minLength: 1
+          maxLength: 150
+        genero:
+          type: integer
+          title: Género
+        anio:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Año
+        calificacion:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,1})?$
+          title: Calificación
+        sinopsis:
+          type: string
+          minLength: 1
+        estreno:
+          type: boolean
+        archivo_imagen:
+          type: string
+          format: binary
+          title: Imagen desde el computador
+          description: JPG, PNG o WebP. Máximo 5 MB.
+    PatchedReservaRequest:
+      type: object
+      properties:
+        funcion:
+          type: integer
+        cantidad:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+    PatchedSuscripcionRequest:
+      type: object
+      properties:
+        canal:
+          type: integer
+        categorias:
+          type: array
+          items:
+            type: integer
+        activa:
+          type: boolean
+    PatchedUsuarioRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          title: Nombre de usuario
+          description: 'Requerido. 150 carácteres como máximo. Únicamente letras,
+            dígitos y @/./+/-/_ '
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        first_name:
+          type: string
+          title: Nombre
+          maxLength: 150
+        last_name:
+          type: string
+          title: Apellidos
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          minLength: 1
+          title: Dirección de correo electrónico
+          maxLength: 254
+        is_active:
+          type: boolean
+          title: Activo
+          description: Indica si el usuario debe ser tratado como activo. Desmarque
+            esta opción en lugar de borrar la cuenta.
+        perfil:
+          type: string
+          minLength: 1
+          title: Nombre
+          writeOnly: true
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+    Pelicula:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        titulo:
+          type: string
+          title: Título
+          maxLength: 200
+        director:
+          type: string
+          maxLength: 150
+        genero:
+          type: integer
+          title: Género
+        genero_nombre:
+          type: string
+          readOnly: true
+        anio:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Año
+        calificacion:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,1})?$
+          title: Calificación
+        sinopsis:
+          type: string
+        estreno:
+          type: boolean
+        archivo_imagen:
+          type: string
+          format: uri
+          nullable: true
+          title: Imagen desde el computador
+          description: JPG, PNG o WebP. Máximo 5 MB.
+        imagen_url:
+          type: string
+          readOnly: true
+      required:
+      - anio
+      - calificacion
+      - director
+      - genero
+      - genero_nombre
+      - id
+      - imagen_url
+      - sinopsis
+      - titulo
+    PeliculaRequest:
+      type: object
+      properties:
+        titulo:
+          type: string
+          minLength: 1
+          title: Título
+          maxLength: 200
+        director:
+          type: string
+          minLength: 1
+          maxLength: 150
+        genero:
+          type: integer
+          title: Género
+        anio:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Año
+        calificacion:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,1})?$
+          title: Calificación
+        sinopsis:
+          type: string
+          minLength: 1
+        estreno:
+          type: boolean
+        archivo_imagen:
+          type: string
+          format: binary
+          title: Imagen desde el computador
+          description: JPG, PNG o WebP. Máximo 5 MB.
+      required:
+      - anio
+      - calificacion
+      - director
+      - genero
+      - sinopsis
+      - titulo
+    Reserva:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        funcion:
+          type: integer
+        pelicula:
+          type: string
+          readOnly: true
+        cantidad:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+        precio_unitario:
+          type: integer
+          readOnly: true
+          title: Precio por entrada (CLP)
+        total:
+          type: integer
+          readOnly: true
+        cancelada:
+          type: boolean
+          readOnly: true
+        creada:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - cancelada
+      - cantidad
+      - creada
+      - funcion
+      - id
+      - pelicula
+      - precio_unitario
+      - total
+    ReservaAdmin:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        funcion:
+          type: integer
+        pelicula:
+          type: string
+          readOnly: true
+        cantidad:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+        precio_unitario:
+          type: integer
+          readOnly: true
+          title: Precio por entrada (CLP)
+        total:
+          type: integer
+          readOnly: true
+        cancelada:
+          type: boolean
+          readOnly: true
+        creada:
+          type: string
+          format: date-time
+          readOnly: true
+        usuario:
+          type: integer
+          readOnly: true
+        usuario_nombre:
+          type: string
+          readOnly: true
+        usuario_correo:
+          type: string
+          format: email
+          readOnly: true
+      required:
+      - cancelada
+      - cantidad
+      - creada
+      - funcion
+      - id
+      - pelicula
+      - precio_unitario
+      - total
+      - usuario
+      - usuario_correo
+      - usuario_nombre
+    ReservaPorPerfil:
+      oneOf:
+      - $ref: '#/components/schemas/Reserva'
+      - $ref: '#/components/schemas/ReservaAdmin'
+    ReservaRequest:
+      type: object
+      properties:
+        funcion:
+          type: integer
+        cantidad:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+      required:
+      - cantidad
+      - funcion
+    Suscripcion:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        canal:
+          type: integer
+        canal_nombre:
+          type: string
+          readOnly: true
+        categorias:
+          type: array
+          items:
+            type: integer
+        activa:
+          type: boolean
+        creada:
+          type: string
+          format: date-time
+          readOnly: true
+        actualizada:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - actualizada
+      - canal
+      - canal_nombre
+      - creada
+      - id
+    SuscripcionAdmin:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        canal:
+          type: integer
+        canal_nombre:
+          type: string
+          readOnly: true
+        categorias:
+          type: array
+          items:
+            type: integer
+        activa:
+          type: boolean
+        creada:
+          type: string
+          format: date-time
+          readOnly: true
+        actualizada:
+          type: string
+          format: date-time
+          readOnly: true
+        usuario:
+          type: integer
+          readOnly: true
+        usuario_nombre:
+          type: string
+          readOnly: true
+        usuario_correo:
+          type: string
+          format: email
+          readOnly: true
+      required:
+      - actualizada
+      - canal
+      - canal_nombre
+      - creada
+      - id
+      - usuario
+      - usuario_correo
+      - usuario_nombre
+    SuscripcionPorPerfil:
+      oneOf:
+      - $ref: '#/components/schemas/Suscripcion'
+      - $ref: '#/components/schemas/SuscripcionAdmin'
+    SuscripcionRequest:
+      type: object
+      properties:
+        canal:
+          type: integer
+        categorias:
+          type: array
+          items:
+            type: integer
+        activa:
+          type: boolean
+      required:
+      - canal
+    TokenBlacklistRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - refresh
+    TokenObtainPair:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+          readOnly: true
+      required:
+      - access
+      - refresh
+    TokenObtainPairRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          writeOnly: true
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - password
+      - username
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+      required:
+      - access
+      - refresh
+    TokenRefreshRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          minLength: 1
+      required:
+      - refresh
+    Usuario:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          title: Nombre de usuario
+          description: 'Requerido. 150 carácteres como máximo. Únicamente letras,
+            dígitos y @/./+/-/_ '
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        first_name:
+          type: string
+          title: Nombre
+          maxLength: 150
+        last_name:
+          type: string
+          title: Apellidos
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          title: Dirección de correo electrónico
+          maxLength: 254
+        is_active:
+          type: boolean
+          title: Activo
+          description: Indica si el usuario debe ser tratado como activo. Desmarque
+            esta opción en lugar de borrar la cuenta.
+        perfiles:
+          type: array
+          items:
+            type: string
+            title: Nombre
+          readOnly: true
+        is_staff:
+          type: boolean
+          readOnly: true
+          title: Es staff
+          description: Indica si el usuario puede entrar en este sitio de administración.
+        is_superuser:
+          type: boolean
+          readOnly: true
+          title: Estado de superusuario
+          description: Indica que este usuario tiene todos los permisos sin asignárselos
+            explícitamente.
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Fecha de alta
+        last_login:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Último inicio de sesión
+      required:
+      - date_joined
+      - email
+      - id
+      - is_staff
+      - is_superuser
+      - last_login
+      - perfiles
+      - username
+    UsuarioRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          title: Nombre de usuario
+          description: 'Requerido. 150 carácteres como máximo. Únicamente letras,
+            dígitos y @/./+/-/_ '
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        first_name:
+          type: string
+          title: Nombre
+          maxLength: 150
+        last_name:
+          type: string
+          title: Apellidos
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          minLength: 1
+          title: Dirección de correo electrónico
+          maxLength: 254
+        is_active:
+          type: boolean
+          title: Activo
+          description: Indica si el usuario debe ser tratado como activo. Desmarque
+            esta opción en lugar de borrar la cuenta.
+        perfil:
+          type: string
+          minLength: 1
+          title: Nombre
+          writeOnly: true
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - email
+      - perfil
+      - username
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

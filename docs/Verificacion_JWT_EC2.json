@@ -1,0 +1,152 @@
+[
+  {
+    "prueba": "Endpoint sin token",
+    "resultado": 401,
+    "esperado": 401,
+    "ok": true
+  },
+  {
+    "prueba": "gabriel login JWT",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "gabriel GET categorias",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "gabriel GET noticias",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "gabriel GET peliculas",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "gabriel GET funciones",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "gabriel GET reservas",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "gabriel GET canales",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "gabriel GET suscripciones",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "gabriel permiso usuarios",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "gabriel refresh",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "gabriel refresh anterior revocado",
+    "resultado": 401,
+    "esperado": 401,
+    "ok": true
+  },
+  {
+    "prueba": "diego login JWT",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "diego GET categorias",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "diego GET noticias",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "diego GET peliculas",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "diego GET funciones",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "diego GET reservas",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "diego GET canales",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "diego GET suscripciones",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "diego permiso usuarios",
+    "resultado": 403,
+    "esperado": 403,
+    "ok": true
+  },
+  {
+    "prueba": "Usuario no crea noticias",
+    "resultado": 403,
+    "esperado": 403,
+    "ok": true
+  },
+  {
+    "prueba": "diego refresh",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "diego refresh anterior revocado",
+    "resultado": 401,
+    "esperado": 401,
+    "ok": true
+  },
+  {
+    "prueba": "Swagger schema JSON",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  }
+]

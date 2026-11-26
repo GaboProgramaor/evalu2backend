@@ -1,0 +1,302 @@
+[
+  {
+    "prueba": "Sin JWT",
+    "resultado": 401,
+    "esperado": 401,
+    "ok": true
+  },
+  {
+    "prueba": "Administrador GET categorias",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "Administrador GET noticias",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "Administrador GET peliculas",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "Administrador GET funciones",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "Administrador GET reservas",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "Administrador GET canales",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "Administrador GET suscripciones",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "Administrador acceso a usuarios",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "Supervisor GET categorias",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "Supervisor GET noticias",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "Supervisor GET peliculas",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "Supervisor GET funciones",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "Supervisor GET reservas",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "Supervisor GET canales",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "Supervisor GET suscripciones",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "Supervisor acceso a usuarios",
+    "resultado": 403,
+    "esperado": 403,
+    "ok": true
+  },
+  {
+    "prueba": "Administrativo GET categorias",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "Administrativo GET noticias",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "Administrativo GET peliculas",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "Administrativo GET funciones",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "Administrativo GET reservas",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "Administrativo GET canales",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "Administrativo GET suscripciones",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "Administrativo acceso a usuarios",
+    "resultado": 403,
+    "esperado": 403,
+    "ok": true
+  },
+  {
+    "prueba": "Usuario no crea noticias",
+    "resultado": 403,
+    "esperado": 403,
+    "ok": true
+  },
+  {
+    "prueba": "CRUD categoria POST",
+    "resultado": 201,
+    "esperado": 201,
+    "ok": true
+  },
+  {
+    "prueba": "CRUD categoria PUT",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "CRUD noticia POST",
+    "resultado": 201,
+    "esperado": 201,
+    "ok": true
+  },
+  {
+    "prueba": "CRUD noticia PUT",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "Supervisor no elimina noticia",
+    "resultado": 403,
+    "esperado": 403,
+    "ok": true
+  },
+  {
+    "prueba": "Relacion protegida",
+    "resultado": 409,
+    "esperado": 409,
+    "ok": true
+  },
+  {
+    "prueba": "CRUD noticia DELETE",
+    "resultado": 204,
+    "esperado": 204,
+    "ok": true
+  },
+  {
+    "prueba": "CRUD categoria DELETE",
+    "resultado": 204,
+    "esperado": 204,
+    "ok": true
+  },
+  {
+    "prueba": "Dos reservas simultaneas por ultimo cupo",
+    "resultado": [
+      201,
+      400
+    ],
+    "esperado": [
+      201,
+      400
+    ],
+    "ok": true
+  },
+  {
+    "prueba": "Precio protegido",
+    "resultado": 5000,
+    "esperado": 5000,
+    "ok": true
+  },
+  {
+    "prueba": "Supervisor sin correo privado",
+    "resultado": true,
+    "esperado": true,
+    "ok": true
+  },
+  {
+    "prueba": "Cancelar reserva",
+    "resultado": 204,
+    "esperado": 204,
+    "ok": true
+  },
+  {
+    "prueba": "Cupo liberado",
+    "resultado": 201,
+    "esperado": 201,
+    "ok": true
+  },
+  {
+    "prueba": "Crear suscripcion",
+    "resultado": 201,
+    "esperado": 201,
+    "ok": true
+  },
+  {
+    "prueba": "Leer noticias de suscripcion",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "Actualizar suscripcion",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "Cancelar suscripcion",
+    "resultado": 204,
+    "esperado": 204,
+    "ok": true
+  },
+  {
+    "prueba": "Reactivar suscripcion",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "Swagger schema",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "Disponibilidad /api/docs/",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "Disponibilidad /suscripcion/",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "Disponibilidad /phpmyadmin/",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  },
+  {
+    "prueba": "Disponibilidad /static/drf_spectacular_sidecar/swagger-ui-dist/swagger-ui-bundle.js",
+    "resultado": 200,
+    "esperado": 200,
+    "ok": true
+  }
+]

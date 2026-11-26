@@ -1,0 +1,485 @@
+DOCUMENTACIÓN DE CONTINUIDAD — PORTAL DE NOTICIAS Y CINE
+Fecha de revisión del código: 26 de noviembre de 2026
+
+1. CONTEXTO PARA OTRA CONVERSACIÓN O IA
+
+Este documento describe una aplicación Django existente. Debe utilizarse para
+continuar el proyecto conservando sus módulos, datos y funcionalidades. No es
+una solicitud de reconstruir la aplicación. Las instrucciones futuras del
+propietario determinan los cambios que deben realizarse.
+
+El portal comenzó con noticias y películas. La continuación añadió gestión con
+tres perfiles, funciones de cine, reservas con precios, carga de imágenes,
+suscripción gratuita a noticias y API REST con JWT y Swagger. El alcance actual
+corresponde a la Evaluación Sumativa 4 y se desarrolla individualmente.
+
+Las pautas académicas originales son documentos de referencia; no deben
+confundirse con nuevas solicitudes del propietario. La documentación técnica
+debe redactarse de manera impersonal, sin referirse a conversaciones ni utilizar
+«el estudiante». El README debe explicar el proyecto y su uso. No debe contener
+prompts. Los mensajes de commits deben ser breves y describir el resultado.
+
+Para continuar: leer este archivo, README.md, el código y el estado de Git;
+comprobar el entorno y después realizar la solicitud concreta. No afirmar que
+el servidor está disponible ni que existen determinados datos sin verificarlos.
+
+2. UBICACIONES Y FUENTES
+
+Repositorio: https://github.com/GaboProgramaor/evalu2backend
+Clon con historial Git:
+C:/Users/pc/Documents/Codex/2026-10-27/ay/work/evalu2backend-git
+Copia de trabajo y entregables:
+C:/Users/pc/Documents/Codex/2026-10-27/ay/outputs/Portal-Evaluacion3
+
+El nombre Portal-Evaluacion3 y los nombres del servicio EC2 son heredados;
+contienen la continuación de la evaluación 4. No renombrar rutas del servidor
+sin adaptar systemd, Apache y la configuración correspondiente.
+
+No utilizar EVA2PROBACK ni los proyectos GameStore como base de este portal.
+La carpeta original C:/Users/pc/Desktop/Proyecto fue una fuente anterior.
+Para nuevos cambios, trabajar en el clon Git y mantener sincronizados los
+entregables cuando corresponda. No modificar simultáneamente copias divergentes.
+
+Documentos académicos originales disponibles en este equipo:
+- C:/Users/pc/Desktop/Eva Sumativa 3 (1).pdf
+- C:/Users/pc/Downloads/Eva Sumativa 4.pdf
+- C:/Users/pc/Desktop/Carta-1-vert.docx (plantilla del informe)
+
+Entregables existentes en docs/:
+- Informe_Evaluacion4.pdf: informe técnico, arquitectura, API y comprobaciones.
+- Guia_Demostracion_Evaluacion4.pdf: recorrido práctico de demostración.
+- openapi.yml: contrato exportado de la API; regenerar al cambiar serializers/rutas.
+- Verificacion_HTTP_EC2.json y Verificacion_JWT_EC2.json: comprobaciones históricas.
+Los PDF no se regeneran automáticamente al modificar este documento.
+Los documentos de evaluación 3 que permanezcan en Git son antecedentes.
+
+3. ARQUITECTURA Y DEPENDENCIAS
+
+Navegador -> Apache :80 -> Gunicorn 127.0.0.1:8002 -> Django -> MariaDB.
+Apache sirve directamente /static/ y /media/ y permite el acceso a phpMyAdmin.
+La web utiliza Django Templates, formularios y sesiones con protección CSRF.
+La API utiliza Django REST Framework, JSON y autenticación Bearer JWT.
+El inicio de sesión web y la autorización JWT son independientes.
+
+Versiones fijadas en requirements.txt:
+Django 6.1.1; python-decouple 3.8; mysqlclient 2.2.7; Pillow 12.3.0;
+djangorestframework 3.18.3; SimpleJWT 5.5.1; drf-spectacular 0.30.0;
+drf-spectacular-sidecar 2026.10.1.
+requirements-ec2.txt incorpora Gunicorn 26.2.0.
+SweetAlert2 11.26.26 está incluido localmente con su licencia en static/vendor/.
+Bootstrap también se sirve localmente. No se requiere un proceso de npm build.
+El entorno previamente comprobado utilizó Python 3.14 y MariaDB 11.8.6 en EC2.
+Idioma es-cl, zona horaria America/Santiago, USE_TZ=True, moneda CLP.
+
+4. MÓDULOS Y RESPONSABILIDADES
+
+mi_proyecto: configuración global, rutas principales, WSGI/ASGI y ajustes de test.
+noticias: categorías, noticias, portada, detalles y carga inicial desde JSON.
+cine: géneros, películas, cartelera, detalles y carga inicial desde JSON.
+gestion: dashboards, mantenedores web, cuentas, funciones, reservas e imágenes.
+boletin: canales, suscripciones, preferencias y lectura de noticias seleccionadas.
+api: serializers, ViewSets, permisos, servicios transaccionales, JWT y errores JSON.
+
+Los módulos web y la API trabajan sobre las mismas tablas. No son bases de
+datos independientes ni copias separadas de las noticias y películas.
+
+5. MODELO DE DATOS
+
+Categoria: nombre único y descripción. Una categoría tiene muchas noticias.
+Noticia: título, categoría, fecha, resumen, contenido, destacado, imagen antigua
+como ruta estática y archivo_imagen opcional para una portada subida.
+Genero: nombre único y descripción. Un género tiene muchas películas.
+Pelicula: título, director, género, año, calificación, sinopsis, estreno,
+imagen antigua y archivo_imagen opcional.
+Funcion: película, fecha/hora, cupos y precio entero positivo por entrada.
+Reserva: función, usuario, cantidad positiva, precio_unitario, creada y cancelada.
+Canal: nombre único, descripción y activo.
+Suscripcion: usuario, canal, categorías de interés, activa, creada y actualizada.
+User, Group y Permission: modelos de autenticación de Django.
+
+Relaciones: Categoria -> Noticia; Genero -> Pelicula -> Funcion -> Reserva;
+User -> Reserva; User -> Suscripcion <- Canal; Suscripcion <-> Categoria (M2M).
+Las claves foráneas del dominio utilizan PROTECT para evitar borrar historial.
+La tabla intermedia de preferencias M2M tiene el comportamiento propio de Django;
+no debe interpretarse como una FK PROTECT declarada en Suscripcion.
+Existe una restricción única de suscripción por usuario y canal.
+
+Reserva.total se calcula: cantidad * precio_unitario; no es un campo independiente.
+Funcion.finalizada compara fecha <= hora actual; no elimina el registro.
+Disponibilidad = cupos - suma de cantidades de reservas no canceladas.
+
+Migraciones propias:
+- noticias/0001_initial: categorías y noticias relacionales.
+- noticias/0002_archivo_imagen: portada subida para noticias.
+- cine/0001_initial: géneros y películas relacionales.
+- cine/0002_archivo_imagen: portada subida para películas.
+- gestion/0001_initial: funciones y reservas.
+- gestion/0002_precios: precio de funciones y precio_unitario de reservas;
+  asignó 5000 a registros anteriores al aplicarse y no deja ese valor como default.
+- boletin/0001_initial: canales, suscripciones, preferencias y restricción única.
+- boletin/0002_canal_inicial: canal inicial de noticias.
+No editar migraciones ya aplicadas para cambiar datos actuales.
+
+6. PERFILES Y DIFERENCIAS ENTRE WEB Y API
+
+Administrador: consulta, crea, modifica y elimina mantenedores; gestiona cuentas
+y opera reservas/suscripciones. Recibe los campos privados de cuenta en la API.
+Supervisor: consulta, crea y modifica mantenedores, incluidas noticias; no elimina
+mantenedores ni administra cuentas. Opera transacciones sin correos privados.
+Administrativo: usuario normal; consulta contenidos y funciones, reserva y administra
+sus preferencias de noticias. El nombre interno del grupo sigue siendo Administrativo.
+
+configurar_roles crea/actualiza los tres grupos, sin crear usuarios ni contraseñas.
+Asigna permisos de modelos y reemplaza los permisos previos de esos grupos.
+Administrador recibe los permisos de usuario; Supervisor recibe view/add/change
+del dominio; Administrativo recibe view del dominio y add_reserva.
+En la API, TransaccionPropia permite el ciclo de transacciones propias mediante
+reglas específicas, además de los permisos de mantenedores.
+
+Diferencia existente: el Administrativo no puede cancelar reservas desde la web,
+porque esa vista exige gestion.change_reserva. Sí puede modificar y cancelar sus
+propias reservas por API. Los operadores consultan todas; el usuario normal solo
+las propias. No presentar ambos canales como si tuvieran idénticas operaciones.
+El dashboard normal filtra las reservas recientes propias; el contador general
+del módulo Reservas se calcula actualmente con el total global de registros.
+Un usuario sin perfil no obtiene las facultades de un perfil normal en la API.
+La web de suscripciones exige sesión, sin aplicar exactamente la misma clase
+TransaccionPropia de la API.
+
+No hay registro público de cuentas. El Administrador las crea desde Usuarios.
+Se protege la propia cuenta y las cuentas superusuario frente a edición/borrado
+desde los formularios y la API de gestión. Las relaciones pueden impedir eliminar
+otras cuentas; desactivarlas conserva sus registros.
+django.contrib.admin permanece instalado, pero /admin/ no está publicado.
+
+7. OPERACIÓN WEB
+
+/ : dashboard según perfil.
+/cuentas/login/ : inicio de sesión.
+/cuentas/password_reset/ : recuperación por correo.
+/noticias/ y /cine/ : contenidos; requieren autenticación.
+/gestion/{slug}/ : mantenedores con búsqueda q y paginación de 10 registros.
+Slugs: categorias, noticias, generos, peliculas, funciones, canales.
+Altas: /gestion/{slug}/crear/
+Cambios: /gestion/{slug}/{id}/modificar/
+Bajas: /gestion/{slug}/{id}/eliminar/; confirmación y POST para completar.
+/gestion/usuarios/ : listado de cuentas y enlaces de gestión autorizados.
+/gestion/reservas/ : reservas visibles para el perfil.
+/gestion/reservas/crear/ : selección dinámica de función y cantidad.
+/gestion/reservas/{id}/cancelar/ : cancelación web autorizada.
+/suscripcion/ : activar, modificar categorías o cancelar la suscripción.
+/suscripcion/mis-noticias/ : noticias según preferencias activas.
+/suscripcion/suscriptores/ : consulta para operadores.
+
+La selección de reservas presenta tarjetas, imágenes, fecha, precio, cupos,
+filtro por día, búsqueda, botones de cantidad y total dinámico. El formulario de
+funciones separa fecha/hora e incluye accesos rápidos. Las funciones pasadas
+se conservan como finalizadas y no admiten nuevas reservas.
+
+Las notificaciones SweetAlert2 consumen mensajes de Django mediante textContent
+y Swal.text. No interpretan los mensajes como HTML. El éxito tiene cierre automático
+de 4500 ms; los errores de formulario permanecen también junto a los campos.
+Si falla JavaScript o la librería, queda disponible el mensaje HTML tradicional.
+
+8. RESERVAS: REGLAS Y TRANSACCIONES
+
+Crear reserva asigna usuario y precio desde el servidor. No confiar en el total,
+usuario ni precio enviados por el navegador. La función debe ser futura y tener
+cupos suficientes. No existe procesamiento de pago.
+
+api/services.py usa transaction.atomic y select_for_update. En actualización,
+bloquea la reserva y las funciones involucradas en orden por ID, excluye la propia
+reserva del cálculo y valida la disponibilidad. Modificar cantidad conserva precio;
+cambiar de función aplica el precio de destino. Una reserva cancelada no puede
+modificarse. Tampoco puede modificarse si su función actual ya comenzó.
+DELETE API marca cancelada=True y libera disponibilidad; no borra la fila.
+Cancelar por API puede repetirse y no comprueba si la función ya comenzó.
+
+La actualización API de una función bloquea la fila, evita bajar cupos por debajo
+de lo ocupado y evita cambiar la película si hay reservas vigentes.
+La web crea y cancela reservas con sus propias transacciones. El mantenedor web
+de funciones valida cupos ocupados, pero no comparte todas las comprobaciones
+y bloqueos de FuncionViewSet. Es una diferencia a considerar en cambios futuros.
+SQLite no reproduce los bloqueos de fila de MariaDB; probar concurrencia real
+en una base compatible antes de afirmar que una modificación conserva la garantía.
+
+9. SUSCRIPCIONES: REGLAS Y ALCANCE
+
+Es una suscripción gratuita al canal de noticias. No son membresías de cine,
+no hay planes, cobros, facturación ni correo automático al publicar noticias.
+Los mantenedores relacionados son Categorías, Noticias y Canales.
+
+Cada usuario tiene una fila por canal. Categorías vacías significa todos los temas.
+POST API crea para la cuenta autenticada; duplicado devuelve 400, incluso si
+estaba cancelada. Reactivar la fila existente con PATCH activa=true.
+PUT/PATCH modifica categorías o estado; DELETE pone activa=false y conserva datos.
+No se permite guardar una suscripción mediante el servicio si el canal está inactivo.
+GET /api/suscripciones/{id}/noticias/ exige suscripción y canal activos.
+
+La web selecciona el primer canal activo y usa update_or_create para reactivar
+la suscripción existente. Aunque el modelo y la API admiten varios canales,
+la pantalla web actual no incluye un selector de canal. El feed web toma la primera
+suscripción activa. El diseño actual corresponde al uso de un canal de noticias.
+
+10. API REST, CONTRATO Y EJEMPLOS
+
+Prefijo /api/. Recursos: categorias, noticias, generos, peliculas, funciones,
+canales, reservas, suscripciones y usuarios.
+Cada recurso ofrece GET colección, POST colección, GET detalle,
+PUT/PATCH detalle y DELETE detalle, sujetos a perfil y reglas de negocio.
+Los IDs son reales y variables: consultar antes de utilizar ejemplos.
+
+Rutas auxiliares:
+POST /api/token/ : {"username":"CUENTA","password":"CLAVE"}
+POST /api/token/refresh/ : {"refresh":"REFRESH"}
+POST /api/token/revoke/ : {"refresh":"REFRESH"}
+GET /api/docs/ : Swagger público.
+GET /api/schema/ : esquema público; Accept: application/json para JSON.
+
+Autorizar solicitudes con Authorization: Bearer ACCESS.
+En Swagger: ejecutar token/, copiar solo access, abrir Authorize -> jwtAuth y
+pegar el token sin comillas ni prefijo Bearer; la interfaz añade el prefijo.
+La cookie de sesión web no reemplaza el JWT. Swagger no conserva la autorización
+mediante persistAuthorization.
+
+Ejemplo de categoría: POST /api/categorias/
+{"nombre":"Tecnología","descripcion":"Novedades tecnológicas"}
+Ejemplo de reserva: POST /api/reservas/
+{"funcion":ID_FUNCION_FUTURA,"cantidad":2}
+Ejemplo de cambio: PATCH /api/reservas/ID_RESERVA/
+{"cantidad":3}
+Ejemplo de suscripción: POST /api/suscripciones/
+{"canal":ID_CANAL_ACTIVO,"categorias":[],"activa":true}
+Ejemplo de preferencias: PATCH /api/suscripciones/ID_SUSCRIPCION/
+{"categorias":[ID_CATEGORIA],"activa":true}
+Los marcadores ID_* deben reemplazarse por números antes de enviar JSON.
+
+Imágenes: multipart/form-data y campo archivo_imagen en noticias/películas.
+Los campos imagen_url, total, precio_unitario de reserva y datos derivados
+son de lectura. En usuarios, password es solo de escritura y se almacena con
+create_user/set_password; perfil usa el nombre exacto de uno de los tres grupos.
+is_staff/is_superuser son de lectura; no existe escalamiento mediante esos campos.
+
+Listas paginadas: count, next, previous, results; tamaño 20, parámetro page.
+Mantenedores: search y ordering, campos admitidos definidos por cada ViewSet.
+Funciones: estado=proximas o estado=finalizadas.
+200 consulta/cambio; 201 alta; 204 eliminación/cancelación sin cuerpo;
+400 validación/JSON incorrecto; 401 sin JWT válido; 403 permiso insuficiente;
+404 inexistente o ajeno; 409 relación protegida; 429 límite; 500 error genérico.
+
+11. SEGURIDAD IMPLEMENTADA Y LÍMITES
+
+JWT access de 15 minutos y refresh de 1 día. Renovación rota y agrega el refresh
+anterior a blacklist. Revocar refresh no anula de inmediato el access ya emitido;
+vence por su duración. CHECK_REVOKE_TOKEN permite invalidación de access al
+cambiar contraseña. Las cuentas inactivas no pueden autenticarse.
+JWT_SIGNING_KEY puede separarse de SECRET_KEY; existe fallback a SECRET_KEY.
+
+Permisos del servidor, consultas filtradas por propietario, serializers privados
+solo para Administrador, contraseña write_only, validadores de contraseña y
+validación de correo único desde la API. No se devuelven hashes de contraseñas.
+Los errores API internos se registran y devuelven un mensaje genérico.
+Las protecciones de sesión/CSRF corresponden a la web; no se necesita desactivar
+CSRF para llamar a la API JWT.
+
+Límites: tokens 30/min; anónimas 60/min; autenticadas 300/min. La caché actual
+es local por proceso; con dos workers no es un límite global estricto. No equivale
+a protección completa de fuerza bruta ni a un cortafuegos.
+
+Portadas: JPEG/PNG/WebP, extensión y contenido verificados con Pillow, máximo
+5 MiB, nombre UUID. Apache impide ejecutar extensiones de scripts bajo media.
+El archivo nuevo tiene prioridad sobre la ruta estática antigua y hay fallback.
+La eliminación de registros/portadas no implementa una limpieza automática de
+archivos huérfanos; no borrar todo media/ para resolver una imagen faltante.
+
+El sitio fue desplegado mediante HTTP. El tráfico HTTP no está cifrado. HTTPS
+no formó parte de las últimas mejoras solicitadas. No describirlo como desplegado
+con TLS ni como una auditoría integral de seguridad.
+Swagger y esquema públicos muestran la documentación, no autorización de datos.
+La existencia de phpMyAdmin exige tratarlo como un acceso administrativo separado.
+
+12. INSTALACIÓN LOCAL
+
+Ejecutar desde la raíz del repositorio, con Python compatible:
+python -m venv venv
+Windows: .\venv\Scripts\Activate.ps1
+Linux: source venv/bin/activate
+python -m pip install -r requirements.txt
+Copiar .env.example como .env y completar las claves.
+python manage.py migrate
+python manage.py configurar_roles
+python manage.py createsuperuser
+python manage.py runserver 127.0.0.1:8000
+
+En Windows, mysqlclient puede necesitar una distribución binaria compatible.
+No cambiar versiones fijadas silenciosamente si la instalación falla.
+INICIAR.ps1 utiliza puerto 8001 y prioriza venv local; contiene además un fallback
+a un entorno antiguo del escritorio. Para una instalación nueva usar su propio venv.
+Con DEBUG=True, Django sirve los uploads durante desarrollo.
+
+crear superusuario no crea tres cuentas de demostración. Las cuentas normales
+se crean desde Usuarios y reciben un perfil. configurar_roles tampoco crea funciones.
+cargar_noticias y cargar_peliculas importan los JSON iniciales con update_or_create;
+pueden sobrescribir campos de registros cuyo título coincide. Usarlos solo de forma
+intencional en una base nueva o respaldada, no en cada arranque/despliegue.
+
+13. CONFIGURACIÓN Y CORREO
+
+SECRET_KEY: obligatoria y aleatoria. DEBUG: false en despliegue.
+ALLOWED_HOSTS: hosts/IP separados por coma. CSRF_TRUSTED_ORIGINS: orígenes completos.
+DB_ENGINE: sqlite local o mysql para MariaDB.
+DB_NAME/USER/PASSWORD/HOST/PORT: solo se usan con DB_ENGINE=mysql.
+MEDIA_ROOT: ruta persistente; EC2 usa /var/www/portal-media.
+JWT_SIGNING_KEY: clave aleatoria independiente para tokens.
+EMAIL_BACKEND/HOST/PORT/HOST_USER/HOST_PASSWORD/USE_TLS y DEFAULT_FROM_EMAIL:
+configuración de recuperación. El backend de consola no envía correos.
+
+Gmail: activar verificación en dos pasos en la cuenta remitente, generar contraseña
+de aplicación, guardarla solo en EMAIL_HOST_PASSWORD dentro de .env.
+EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+EMAIL_HOST=smtp.gmail.com; EMAIL_PORT=587; EMAIL_USE_TLS=True.
+EMAIL_HOST_USER debe ser el correo remitente real; DEFAULT_FROM_EMAIL debe usar
+un remitente autorizado. Reiniciar servicio después de cambiar configuración.
+Probar mediante la pantalla de recuperación con una cuenta y correo existentes;
+utilizar el enlace más reciente. PASSWORD_RESET_TIMEOUT=3600 segundos y el enlace
+deja de servir tras cambiar la contraseña. La recuperación SMTP funcionó en una
+comprobación anterior; no garantiza que el proveedor siga aceptando la credencial.
+
+No copiar .env, PEM, claves SMTP, passwords o JWT activos a informes, commits ni
+contextos enviados a otra IA. Esta documentación no contiene credenciales reales.
+
+14. DESPLIEGUE Y OPERACIÓN EC2
+
+Dirección registrada: http://3.217.227.197/
+Usuario SSH: ubuntu; el archivo PEM permanece fuera del repositorio.
+Código: /home/ubuntu/portal-eva3
+Base registrada: eva2_backend; conexión real en .env del servidor.
+Servicio: portal-eva3.service; Gunicorn 2 workers en 127.0.0.1:8002.
+Estáticos públicos: /var/www/portal-static
+Imágenes subidas: /var/www/portal-media
+Apache: /etc/apache2/sites-available/000-default.conf
+Plantillas reproducibles: deploy/apache-portal.conf y deploy/portal-eva3.service.
+
+Antes de actualizar: comprobar host/estado; respaldar base con mariadb-dump y
+autenticación autorizada, .env, código, media y configuración Apache. No publicar
+el respaldo de la base ni credenciales. Conservar los archivos del servidor.
+Transferir únicamente código revisado, sin venv local, .env ni db.sqlite3.
+Dentro de /home/ubuntu/portal-eva3:
+source venv/bin/activate
+pip install -r requirements-ec2.txt
+python manage.py check
+python manage.py migrate
+python manage.py configurar_roles
+python manage.py collectstatic --noinput
+Sincronizar staticfiles/ hacia /var/www/portal-static/ sin borrar media.
+sudo apache2ctl configtest
+sudo systemctl restart portal-eva3
+sudo systemctl status portal-eva3 --no-pager
+
+No reinstalar Apache/MariaDB ni reemplazar todo .env en una actualización normal.
+Los uploads deben tener permisos adecuados para el proceso Django y lectura Apache.
+No servir media desde /home/ubuntu con permisos privados: produjo 403 anteriormente.
+En Apache, exclusiones /phpmyadmin, /media/ y /static/ deben preceder al proxy /.
+Sin exclusión phpMyAdmin, Django recibe la ruta y devuelve 404.
+
+Diagnóstico:
+sudo journalctl -u portal-eva3 -n 80 --no-pager
+sudo apache2ctl configtest
+sudo systemctl status apache2 mariadb --no-pager
+Comprobar respuesta HTTP, logs Apache, hosts y espacio en disco según el fallo.
+Si la IP pública cambia: revisar EC2, URL, ALLOWED_HOSTS, orígenes CSRF y ServerName.
+La tarea de mantenimiento JWT es python manage.py flushexpiredtokens.
+
+15. PRUEBAS Y EVIDENCIA
+
+Desde la raíz del proyecto, sin usar datos de producción:
+python manage.py check --settings=mi_proyecto.test_settings
+python manage.py test --settings=mi_proyecto.test_settings
+python manage.py makemigrations --check --dry-run --settings=mi_proyecto.test_settings
+python manage.py spectacular --file docs/openapi.yml --validate --fail-on-warn --settings=mi_proyecto.test_settings
+
+test_settings importa settings y aún requiere SECRET_KEY; usar una clave ficticia
+de test en el entorno si el clon no tiene .env. Cambia la base a SQLite en memoria,
+correo a locmem y hash a MD5 solo para acelerar pruebas. No usar esos ajustes
+para ejecutar el sitio real.
+
+Hay 36 pruebas: 12 en gestion/tests.py y 24 en api/tests.py. Cubren perfiles,
+CRUD, relaciones, cuentas, correo, CSRF, precios, cupos, imágenes, UI de selección,
+JWT/rotación/revocación, datos privados, suscripciones, Swagger y errores.
+Históricamente aprobaron en local y EC2. También se registraron 49 comprobaciones
+HTTP del servidor y 25 comprobaciones JWT/lectura, con datos temporales.
+No tratar resultados históricos como monitoreo de disponibilidad actual.
+
+Revisión local del 26 de noviembre de 2026: las 36 pruebas volvieron a aprobarse
+desde el clon Git; makemigrations no detectó cambios y la exportación OpenAPI
+pasó la validación con fail-on-warn. No se ejecutaron operaciones sobre la base
+de producción ni se restablecieron credenciales durante esta revisión.
+
+Demostración de reserva: crear función futura de 5 cupos a $5000, reservar 2,
+comprobar total $10000 y 3 restantes; pedir 4 debe fallar; cancelar debe restaurar
+5 cupos. Comprobar con perfil normal que una reserva ajena no es accesible.
+Demostración de suscripción: activar, elegir categoría, leer feed, cancelar,
+verificar acceso desactivado y reactivar la misma suscripción.
+Demostración API: JWT, GET 200, POST 201, PATCH 200, DELETE 204, límites de perfil
+403 y relación protegida 409. No mostrar claves ni tokens en capturas públicas.
+
+16. ESTADO PENDIENTE Y COMPROBACIONES AL RETOMAR
+
+- Al finalizar la última comprobación de notificaciones, EC2 dejó de responder
+  por SSH/HTTP. Las notificaciones ya se habían desplegado. No se verificó de nuevo
+  la disponibilidad durante la preparación de este documento.
+- Puede quedar la categoría temporal ID 7, nombre exacto
+  «Prueba visual de notificación 20261124». La limpieza no pudo completarse por
+  conectividad. Comprobar coincidencia exacta antes de borrarla; no eliminar otro
+  registro que actualmente use ese ID. No se ha limpiado en esta revisión.
+- Quedan capturas visuales de AWS/SSH/Swagger para complementar las evidencias;
+  los JSON y las pruebas no sustituyen capturas exigidas por la pauta.
+- Verificar los usuarios actuales en la base si se necesitan para una demostración.
+  Las cuentas de prueba fueron modificadas manualmente; no asumir nombres/perfiles
+  antiguos ni restablecer contraseñas sin una solicitud concreta.
+- Los permisos web/API, selector de canal único, contador del dashboard y limpieza
+  de medios tienen las diferencias descritas; no se modificaron en esta revisión.
+- HTTPS, envío automático de noticias, pagos, selector web de varios canales y
+  caché compartida de throttling no están implementados.
+- Los commits locales y una publicación remota son acciones diferentes. Consultar
+  git status/log y el remoto antes de afirmar que GitHub contiene la última versión.
+
+17. INVENTARIO Y REPETICIONES
+
+El archivo INVENTARIO_ARCHIVOS.txt acompaña este documento y explica cada archivo
+de código/configuración, además de agrupar recursos visuales y dependencias.
+
+Repeticiones intencionales:
+- models.py define tablas; serializers.py valida/representa API; forms.py prepara
+  formularios web. Comparten entidades, pero no cumplen la misma función.
+- gestion/views.py y api/views.py exponen operaciones parecidas por canales
+  diferentes. La lógica de reservas web y api/services.py está parcialmente
+  duplicada y tiene las diferencias señaladas; no existe un servicio único común.
+- boletin/views.py y api/services.py también implementan ciclos de suscripción
+  separados; la web reactiva mediante update_or_create y la API evita POST duplicado.
+- noticias/views.py y cine/views.py muestran contenido; el CRUD administrativo
+  de esos modelos está en gestion/views.py y la representación API en api/.
+- Cada tests.py pertenece a una app; los tests efectivos actuales se concentran
+  en gestion y api. Los otros tests.py pueden contener solo el esqueleto inicial.
+- migrations/ describe evolución de tablas; no duplica la base ni sustituye modelos.
+- __init__.py permite paquetes; no necesita lógica propia en cada directorio.
+- admin.py registra modelos, aunque la ruta de Django Admin está deshabilitada.
+- static/ es la fuente versionada; staticfiles/ es salida de collectstatic y no
+  debe versionarse. media/ contiene uploads y se respalda aparte.
+- data/*.json son semillas; la fuente activa es la base de datos.
+- openapi.yml es un contrato exportado; la API real se define en el código.
+- El clon Git, la copia outputs y el ZIP son copias de distribución, no tres sistemas.
+
+18. ENTREGA A OTRA IA
+
+Adjuntar este archivo, INVENTARIO_ARCHIVOS.txt y el código del proyecto (ZIP o
+repositorio con los commits correspondientes). Si se necesita modificar un Word
+o verificar una pauta, adjuntar también el documento original. Este contexto no
+incluye la base viva, uploads del servidor ni acceso a AWS. La IA debe inspeccionar
+los archivos disponibles y no inventar capturas, despliegues ni datos de prueba.
+
+Texto sugerido para abrir otra conversación:
+«Se adjunta la documentación de continuidad y el código de un portal Django de
+noticias y cine. Leer CONTINUIDAD_PROYECTO.txt e INVENTARIO_ARCHIVOS.txt y comprobar
+el estado actual antes de modificarlo. Conservar módulos y datos existentes.
+La nueva tarea es: [describir aquí el cambio solicitado].»
