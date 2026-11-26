@@ -47,6 +47,11 @@ INSTALLED_APPS = [
     'noticias',
     'cine',
     'gestion',
+    'boletin',
+    'rest_framework',
+    'rest_framework_simplejwt.token_blacklist',
+    'drf_spectacular',
+    'drf_spectacular_sidecar',
 ]
 
 MIDDLEWARE = [
@@ -144,6 +149,8 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+MEDIA_URL = '/media/'
+MEDIA_ROOT = Path(config('MEDIA_ROOT', default=str(BASE_DIR / 'media')))
 
 STATICFILES_DIRS = [BASE_DIR / 'static']
 
@@ -166,3 +173,42 @@ EMAIL_HOST_PASSWORD=config('EMAIL_HOST_PASSWORD',default='')
 EMAIL_USE_TLS=config('EMAIL_USE_TLS',default=True,cast=bool)
 DEFAULT_FROM_EMAIL=config('DEFAULT_FROM_EMAIL',default='Portal <noreply@example.com>')
 PASSWORD_RESET_TIMEOUT=3600
+
+
+# API: autenticación JWT independiente del inicio de sesión web.
+from datetime import timedelta
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': ['rest_framework_simplejwt.authentication.JWTAuthentication'],
+    'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated'],
+    'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'PAGE_SIZE': 20,
+    'DEFAULT_THROTTLE_CLASSES': ['rest_framework.throttling.AnonRateThrottle', 'rest_framework.throttling.UserRateThrottle'],
+    'DEFAULT_THROTTLE_RATES': {'anon': '60/min', 'user': '300/min', 'tokens': '30/min'},
+    'EXCEPTION_HANDLER': 'api.exceptions.errores_api',
+}
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=15),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
+    'ROTATE_REFRESH_TOKENS': True,
+    'BLACKLIST_AFTER_ROTATION': True,
+    'UPDATE_LAST_LOGIN': False,
+    'AUTH_HEADER_TYPES': ('Bearer',),
+    'SIGNING_KEY': config('JWT_SIGNING_KEY', default=SECRET_KEY),
+    'CHECK_REVOKE_TOKEN': True,
+}
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'Portal de noticias y cine',
+    'DESCRIPTION': 'API REST del portal. Obtén access/refresh en /api/token/ y pega el access en Authorize. '
+                   'Administrador: CRUD y datos personales. Supervisor: operación sin correos privados. '
+                   'Administrativo: consulta de contenido y transacciones propias. '
+                   'DELETE de reservas y suscripciones cancela sin borrar el historial. '
+                   'Moneda: CLP. Los precios de reservas propias son información operacional.',
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    'COMPONENT_SPLIT_REQUEST': True,
+    'SWAGGER_UI_DIST': 'SIDECAR',
+    'SWAGGER_UI_FAVICON_HREF': 'SIDECAR',
+    'SWAGGER_UI_SETTINGS': {'persistAuthorization': False, 'displayRequestDuration': True, 'filter': True},
+}

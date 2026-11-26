@@ -6,7 +6,7 @@
 {% block content %}
 {% if noticia %}
 <div class="card shadow-sm border-0">
-    <img src="{% static 'img/' %}{{ noticia.imagen }}" class="card-img-top" alt="{{ noticia.titulo }}" style="max-height: 400px; object-fit: cover;">
+    <img src="{{ noticia.imagen_url }}" class="card-img-top" alt="{{ noticia.titulo }}" style="max-height: 400px; object-fit: cover;">
     <div class="card-body p-4">
         <div class="mb-3">
             <span class="badge bg-primary">{{ noticia.categoria }}</span>

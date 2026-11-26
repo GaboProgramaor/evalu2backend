@@ -8,7 +8,7 @@
 <div class="card shadow-sm border-0">
     <div class="row g-0">
         <div class="col-md-5">
-            <img src="{% static 'img/' %}{{ pelicula.imagen }}" class="img-fluid rounded-start h-100 w-100" alt="{{ pelicula.titulo }}" style="object-fit: cover;">
+            <img src="{{ pelicula.imagen_url }}" class="img-fluid rounded-start h-100 w-100" alt="{{ pelicula.titulo }}" style="object-fit: cover;">
         </div>
         <div class="col-md-7">
             <div class="card-body p-4">

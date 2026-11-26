@@ -13,9 +13,9 @@ class Command(BaseCommand):
                 model=perm.content_type.model
                 action=perm.codename.split('_',1)[0]
                 permitir=False
-                if app in ['noticias','cine','gestion']:
+                if app in ['noticias','cine','gestion','boletin']:
                     permitir=nombre=='Administrador' or (nombre=='Supervisor' and action in ['view','add','change']) or (nombre=='Administrativo' and (action=='view' or (model in ['reserva'] and action=='add')))
-                if nombre=='Administrador' and app=='auth' and model=='user' and action in ['view','add','change']:
+                if nombre=='Administrador' and app=='auth' and model=='user' and action in ['view','add','change','delete']:
                     permitir=True
                 if permitir:
                     permisos.append(perm)

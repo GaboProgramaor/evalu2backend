@@ -7,6 +7,7 @@ urlpatterns=[
  path('reservas/<int:pk>/cancelar/',views.cancelar,name='cancelar'),
  path('usuarios/',views.usuarios,name='usuarios'),
  path('usuarios/crear/',views.usuario_form,name='usuario_crear'),
+ path('usuarios/<int:pk>/eliminar/',views.usuario_eliminar,name='usuario_eliminar'),
  path('usuarios/<int:pk>/modificar/',views.usuario_form,name='usuario_modificar'),
  path('<slug:slug>/',views.entidad,name='lista'),
  path('<slug:slug>/crear/',views.entidad,{'accion':'add'},name='crear'),

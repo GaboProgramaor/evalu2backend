@@ -14,13 +14,15 @@ from django.utils import timezone
 from django.db.models import Sum
 
 from .forms import UsuarioForm, PerfilForm
+from boletin.models import Canal
 
 ENTIDADES = {
+ 'canales': (Canal,['nombre','descripcion','activo'],['nombre','descripcion']),
  'categorias': (Categoria,['nombre','descripcion'],['nombre','descripcion']),
- 'noticias': (Noticia,['titulo','categoria','fecha','resumen','contenido','destacado','imagen'],['titulo','resumen','categoria__nombre']),
+ 'noticias': (Noticia,['titulo','categoria','fecha','resumen','contenido','destacado','archivo_imagen'],['titulo','resumen','categoria__nombre']),
  'generos': (Genero,['nombre','descripcion'],['nombre','descripcion']),
- 'peliculas': (Pelicula,['titulo','director','genero','anio','calificacion','sinopsis','estreno','imagen'],['titulo','director','genero__nombre']),
- 'funciones': (Funcion,['pelicula','fecha','cupos'],['pelicula__titulo']),
+ 'peliculas': (Pelicula,['titulo','director','genero','anio','calificacion','sinopsis','estreno','archivo_imagen'],['titulo','director','genero__nombre']),
+ 'funciones': (Funcion,['pelicula','fecha','cupos','precio'],['pelicula__titulo']),
 }
 
 def permiso(user, model, accion):
@@ -70,6 +72,10 @@ def entidad(request, slug, pk=None, accion='view'):
     if accion == 'view':
         q = request.GET.get('q','').strip()
         qs = model.objects.all()
+        if model is Funcion:
+            estado = request.GET.get('estado')
+            if estado == 'proximas': qs = qs.filter(fecha__gt=timezone.now())
+            elif estado == 'finalizadas': qs = qs.filter(fecha__lte=timezone.now())
         if q:
             filtro = Q()
             for field in search:
@@ -78,7 +84,7 @@ def entidad(request, slug, pk=None, accion='view'):
         from django.core.paginator import Paginator
         page = Paginator(qs,10).get_page(request.GET.get('page'))
         return render(request,'gestion/lista.html',{'titulo':slug.capitalize(),'slug':slug,'page_obj':page,'q':q,
-            'puede_agregar':permiso(request.user,model,'add'),'puede_modificar':permiso(request.user,model,'change'),
+            'estado':request.GET.get('estado', ''), 'puede_agregar':permiso(request.user,model,'add'),'puede_modificar':permiso(request.user,model,'change'),
             'puede_eliminar':permiso(request.user,model,'delete')})
     if accion == 'delete':
         if request.method == 'POST':
@@ -89,8 +95,16 @@ def entidad(request, slug, pk=None, accion='view'):
             except ProtectedError:
                 messages.error(request,'No se puede eliminar: existen registros relacionados.')
         return render(request,'gestion/eliminar.html',{'object':obj,'volver':url})
+    if model is Funcion and request.method == 'POST' and 'fecha' in request.POST and 'fecha_0' not in request.POST:
+        datos = request.POST.copy()
+        partes = datos['fecha'].replace(' ', 'T').split('T', 1)
+        if len(partes) == 2:
+            datos['fecha_0'], datos['fecha_1'] = partes
+        request.POST = datos
     Form = forms.modelform_factory(model, fields=fields)
-    form = Form(request.POST or None, instance=obj)
+    form = Form(request.POST if request.method == 'POST' else None, request.FILES or None, instance=obj)
+    if model is Funcion:
+        form.fields['fecha'] = forms.SplitDateTimeField(label='Fecha y hora', input_date_formats=['%Y-%m-%d'], input_time_formats=['%H:%M', '%H:%M:%S'], widget=forms.SplitDateTimeWidget(date_attrs={'type':'date','class':'form-control'}, time_attrs={'type':'time','class':'form-control','step':60}, date_format='%Y-%m-%d', time_format='%H:%M'), help_text='Selecciona el día y luego el horario de la función.')
     if request.method == 'POST' and form.is_valid():
         if model is Pelicula and not 0 <= form.cleaned_data['calificacion'] <= 10:
             form.add_error('calificacion','La calificación debe estar entre 0 y 10.')
@@ -100,7 +114,7 @@ def entidad(request, slug, pk=None, accion='view'):
             form.add_error('cupos','No puede ser menor que las entradas ya reservadas.')
         else:
             form.save()
-            messages.success(request,'Registro guardado.')
+            messages.success(request,'Cambios guardados correctamente.' if obj else 'Registro creado correctamente.')
             return redirect(url)
     return render(request,'gestion/form.html',{'form':estilo(form),'titulo':('Modificar ' if obj else 'Crear ')+slug,'volver':url})
 
@@ -109,6 +123,8 @@ def entidad(request, slug, pk=None, accion='view'):
 @permission_required('gestion.view_reserva',raise_exception=True)
 def reservas(request):
     qs=Reserva.objects.select_related('funcion__pelicula','usuario')
+    if not request.user.is_superuser and not request.user.groups.filter(name__in=['Administrador','Supervisor']).exists():
+        qs = qs.filter(usuario=request.user)
     return render(request,'gestion/reservas.html',{'reservas':qs})
 
 @login_required
@@ -119,6 +135,8 @@ def reservar(request):
             model=Reserva
             fields=['funcion','cantidad']
     form=ReservaForm(request.POST or None)
+    form.fields['funcion'].queryset = Funcion.objects.select_related('pelicula').filter(fecha__gt=timezone.now())
+    form.fields['funcion'].label_from_instance = lambda f: f'{f} · ${f.precio:,} CLP por entrada'.replace(',', '.')
     if request.method=='POST' and form.is_valid():
         with transaction.atomic():
             funcion=Funcion.objects.select_for_update().get(pk=form.cleaned_data['funcion'].pk)
@@ -129,11 +147,16 @@ def reservar(request):
                 form.add_error('cantidad',f'Solo quedan {funcion.cupos-ocupados} cupos.')
             else:
                 reserva=form.save(commit=False)
+                reserva.precio_unitario=funcion.precio
                 reserva.usuario=request.user
                 reserva.save()
                 messages.success(request,'Reserva registrada correctamente.')
                 return redirect('gestion:reservas')
-    return render(request,'gestion/form.html',{'form':estilo(form),'titulo':'Reservar entradas','volver':reverse('gestion:reservas')})
+    funciones = list(form.fields['funcion'].queryset.annotate(ocupados=Sum('reservas__cantidad', filter=Q(reservas__cancelada=False))).order_by('fecha', 'pk'))
+    for funcion in funciones:
+        funcion.disponibles = max(0, funcion.cupos - (funcion.ocupados or 0))
+    dias = sorted({timezone.localtime(f.fecha).date() for f in funciones})
+    return render(request,'gestion/reservar.html',{'form':estilo(form), 'funciones':funciones, 'dias':dias, 'seleccion':str(form['funcion'].value() or ''), 'volver':reverse('gestion:reservas')})
 
 @login_required
 @permission_required('gestion.change_reserva',raise_exception=True)
@@ -144,6 +167,7 @@ def cancelar(request,pk):
             Funcion.objects.select_for_update().get(pk=obj.funcion_id)
             obj.cancelada=True
             obj.save(update_fields=['cancelada'])
+        messages.success(request, 'Reserva cancelada. Las entradas vuelven a estar disponibles.')
         return redirect('gestion:reservas')
     return render(request,'gestion/cancelar.html',{'object':obj})
 @login_required
@@ -163,5 +187,25 @@ def usuario_form(request,pk=None):
         form=UsuarioForm(request.POST or None)
     if request.method=='POST' and form.is_valid():
         form.save()
+        messages.success(request, 'Cuenta actualizada correctamente.' if user else 'Cuenta creada correctamente.')
         return redirect('gestion:usuarios')
     return render(request,'gestion/form.html',{'form':estilo(form),'titulo':'Usuario y perfil','volver':reverse('gestion:usuarios')})
+
+
+@login_required
+@permission_required('auth.delete_user', raise_exception=True)
+def usuario_eliminar(request, pk):
+    usuario = get_object_or_404(User, pk=pk)
+    if usuario.pk == request.user.pk or usuario.is_superuser:
+        raise PermissionDenied('No puedes eliminar tu propia cuenta ni un superusuario.')
+    volver = reverse('gestion:usuarios')
+    if request.method == 'POST':
+        try:
+            with transaction.atomic():
+                usuario.delete()
+        except ProtectedError:
+            messages.error(request, 'No se puede eliminar esta cuenta porque tiene reservas relacionadas. Puedes desactivarla.')
+        else:
+            messages.success(request, 'Cuenta eliminada correctamente.')
+        return redirect(volver)
+    return render(request, 'gestion/eliminar.html', {'object': usuario, 'volver': volver})

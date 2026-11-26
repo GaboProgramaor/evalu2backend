@@ -1,0 +1,14 @@
+[Unit]
+Description=Portal Noticias y Cine - API REST
+After=network.target mariadb.service
+[Service]
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/portal-eva3
+ExecStart=/home/ubuntu/portal-eva3/venv/bin/gunicorn mi_proyecto.wsgi:application --bind 127.0.0.1:8002 --workers 2 --access-logfile - --error-logfile -
+Restart=on-failure
+RestartSec=3
+PrivateTmp=true
+NoNewPrivileges=true
+[Install]
+WantedBy=multi-user.target

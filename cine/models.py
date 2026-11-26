@@ -1,4 +1,6 @@
 from django.db import models
+from django.templatetags.static import static
+from gestion.imagenes import ruta_imagen, validar_imagen
 
 
 class Genero(models.Model):
@@ -28,6 +30,11 @@ class Pelicula(models.Model):
     sinopsis = models.TextField('Sinopsis')
     estreno = models.BooleanField('Estreno', default=False)
     imagen = models.CharField('Imagen', max_length=200, blank=True)
+    archivo_imagen = models.ImageField('Imagen desde el computador', upload_to=ruta_imagen, blank=True, validators=[validar_imagen], help_text='JPG, PNG o WebP. Máximo 5 MB.')
+
+    @property
+    def imagen_url(self):
+        return self.archivo_imagen.url if self.archivo_imagen else static('img/' + (self.imagen or 'cine/cine.png'))
 
     class Meta:
         verbose_name = 'Película'
