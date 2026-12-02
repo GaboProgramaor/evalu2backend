@@ -176,8 +176,6 @@ Las 36 pruebas cubren web, JWT, renovación y revocación, CRUD, permisos, datos
 
 ## Documentación
 
-La [documentación de continuidad](docs/CONTINUIDAD_PROYECTO.txt) reúne arquitectura, modelos, reglas, permisos, API, instalación, correo, despliegue, pruebas y pendientes para retomar el proyecto en otro entorno. El [inventario de archivos](docs/INVENTARIO_ARCHIVOS.txt) explica las responsabilidades y las funciones compartidas o repetidas.
-
 El [informe técnico](docs/Informe_Evaluacion4.pdf) documenta arquitectura, API, seguridad, transacciones, pruebas y despliegue. La [guía de demostración](docs/Guia_Demostracion_Evaluacion4.pdf) incluye el recorrido de validación desde Swagger. El esquema exportado se encuentra en `docs/openapi.yml`.
 
 
